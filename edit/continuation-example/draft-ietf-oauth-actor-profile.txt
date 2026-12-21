@@ -1986,11 +1986,6 @@ Appendix B.  Service-to-Service Delegation Example
    subject check succeeds but the actor check fails.  The Reports API
    returns HTTP 403 with actor_unauthorized.
 
-   To call another API, the worker can present its Reports API token as
-   subject_token without an actor_token and prove possession of
-   WorkerJKT.  In this bound continuation (Section 5.4), the new token
-   keeps sub, act and cnf.
-
    Policy lets the worker continue after the billing job's access token
    expires.  The AS issues a refresh token (Section 2.2.1 of [RFC8693])
    and records the chain and actor key (Section 4.6) with the grant.
@@ -2018,6 +2013,12 @@ Appendix B.  Service-to-Service Delegation Example
    WorkerJKT.  The new access token preserves sub, act and cnf.  Of the
    claims shown above, only jti changes, from k7m2p9 to q4t8v1.  If the
    AS knows the recorded chain is lost, it returns invalid_grant.
+
+   To call another API, the worker can present its Reports API token as
+   subject_token without an actor_token and prove possession of
+   WorkerJKT.  In this bound continuation (Section 5.4), the issued
+   token keeps sub, act and cnf, and its authority stays within
+   reports:generate.
 
 B.1.  Workers That Share a Client Registration
 
