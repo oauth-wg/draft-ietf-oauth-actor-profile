@@ -1062,6 +1062,8 @@ The Reports API validates the token and the DPoP proof for WorkerJKT.  In [step 
 
 Suppose the worker may act only for the billing job.  If it presents an otherwise valid token for another job with `reports:generate`, the subject check succeeds but the actor check fails.  The Reports API returns HTTP 403 with `actor_unauthorized`.
 
+To call another API, the worker can present its Reports API token as `subject_token` without an `actor_token` and prove possession of WorkerJKT.  In this [bound continuation](#presenter-transitions), the new token keeps `sub`, `act` and `cnf`.
+
 Policy lets the worker continue after the billing job's access token expires.  The AS issues a refresh token ({{Section 2.2.1 of RFC8693}}) and [records the chain and actor key](#token-contents) with the grant.  Because the worker is a confidential client, the refresh token is bound to the client ({{Section 5 of RFC9449}}).  The access token remains bound to WorkerJKT.
 
 To refresh, the worker authenticates with a new client assertion and presents a fresh DPoP proof for WorkerJKT.
