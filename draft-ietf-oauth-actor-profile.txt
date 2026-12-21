@@ -423,26 +423,28 @@ Table of Contents
    document or the applicable grant or credential profile explicitly
    defines a different rule for that role.
 
+   Each token issued under this profile either names a new actor as its
+   outermost actor or carries an inbound chain forward with its current
+   actor (Section 4.2).
+
    For every token issued under this profile, the AS MUST perform the
    following steps.
 
    1.  Validate the inputs under the applicable grant and input-type
        rules (Section 5, Section 6, and Section 7), including any
        inbound chain (Section 4.1).
-   2.  Identify any new actor or carried chain (Section 4.2).
+   2.  Identify any new actor or carried chain (Section 4.2).  If the AS
+       identifies neither, it MUST reject the request.
    3.  Apply the Delegation Check (Section 4.3) and its authority limit.
    4.  Construct act (Section 4.4).
    5.  Apply presenter binding (Section 4.5) where applicable.
    6.  Issue the token (Section 4.6).
 
-   If step 2 identifies neither a new actor nor a carried chain, the AS
-   MUST reject the request.  If the inputs are valid but the request
-   fails a delegation requirement (Section 4.3), the AS returns
-   actor_unauthorized.
-
    The AS MUST validate inputs before relying on their claims and MUST
-   finish all checks before issuance.  For errors, see Token Endpoint
-   Errors (Section 9).
+   finish all checks before issuance.  If the inputs are valid but the
+   request fails a delegation requirement (Section 4.3), the AS returns
+   actor_unauthorized.  For errors, see Token Endpoint Errors
+   (Section 9).
 
 4.1.  Validating an Inbound Chain
 
