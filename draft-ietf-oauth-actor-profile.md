@@ -253,19 +253,19 @@ Applying this profile includes establishing delegation from an input without `ac
 The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
 {: #cumulative-requirements}
 
+Depending on the grant, the AS either establishes a new actor as the outermost actor or carries an inbound chain forward with its current actor ({{identifying-the-actor}}).
+
 For every token issued under this profile, the AS MUST perform the following steps.
 
 1.  Validate the inputs under the applicable grant and input-type rules ({{token-exchange}}, {{jwt-assertion-grants}}, and {{authorization-code-and-refresh-token-grants}}), including any [inbound chain](#validating-an-inbound-chain).
-2.  Identify any [new actor or carried chain](#identifying-the-actor).
+2.  Identify any [new actor or carried chain](#identifying-the-actor).  If there is neither, the AS MUST reject the request.
 3.  Apply the [Delegation Check](#delegation-check) and its authority limit.
 4.  Construct [`act`](#constructing-the-issued-chain).
 5.  Apply [presenter binding](#delegated-pop-validation) where applicable.
 6.  Issue the token ({{token-contents}}).
 {: spacing="compact"}
 
-If step 2 identifies neither a new actor nor a carried chain, the AS MUST reject the request.  If the inputs are valid but the request fails a [delegation requirement](#delegation-check), the AS returns `actor_unauthorized`.
-
-The AS MUST validate inputs before relying on their claims and MUST finish all checks before issuance.  For errors, see [Token Endpoint Errors](#token-endpoint-errors).
+The AS MUST validate inputs before relying on their claims and MUST finish all checks before issuance.  If the inputs are valid but the request fails a [delegation requirement](#delegation-check), the AS returns `actor_unauthorized`.  For other errors, see [Token Endpoint Errors](#token-endpoint-errors).
 
 ## Validating an Inbound Chain {#validating-an-inbound-chain}
 
