@@ -1062,8 +1062,6 @@ The Reports API validates the token and the DPoP proof for WorkerJKT.  In [step 
 
 Suppose the worker may act only for the billing job.  If it presents an otherwise valid token for another job with `reports:generate`, the subject check succeeds but the actor check fails.  The Reports API returns HTTP 403 with `actor_unauthorized`.
 
-To call another API, the worker can present its Reports API token as `subject_token` without an `actor_token` and prove possession of WorkerJKT.  In this [bound continuation](#presenter-transitions), the new token keeps `sub`, `act` and `cnf`.
-
 Policy lets the worker continue after the billing job's access token expires.  The AS issues a refresh token ({{Section 2.2.1 of RFC8693}}) and [records the chain and actor key](#token-contents) with the grant.  Because the worker is a confidential client, the refresh token is bound to the client ({{Section 5 of RFC9449}}).  The access token remains bound to WorkerJKT.
 
 To refresh, the worker authenticates with a new client assertion and presents a fresh DPoP proof for WorkerJKT.
@@ -1084,6 +1082,8 @@ grant_type=refresh_token
 ~~~
 
 The AS authenticates the recorded actor and verifies the proof for WorkerJKT.  The new access token preserves `sub`, `act` and `cnf`.  Of the claims shown above, only `jti` changes, from `k7m2p9` to `q4t8v1`.  If the AS knows the recorded chain is lost, it returns `invalid_grant`.
+
+To call another API, the worker can present its Reports API token as `subject_token` without an `actor_token` and prove possession of WorkerJKT.  In this [bound continuation](#presenter-transitions), the issued token keeps `sub`, `act` and `cnf`, and its authority stays within `reports:generate`.
 
 ## Workers That Share a Client Registration {#workers-that-share-a-client-registration}
 
