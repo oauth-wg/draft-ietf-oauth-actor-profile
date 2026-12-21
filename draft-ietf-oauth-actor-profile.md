@@ -321,7 +321,7 @@ The AS MUST reject the request as an input-validation failure if the new actor's
 
 ## Delegation Check {#delegation-check}
 
-The check depends on how the actor was established.
+**Authorizing delegation.**  The check depends on how the actor was established.
 
 *  For a [new actor](#identifying-the-actor), the AS MUST confirm under local policy that the actor is authorized to act for the subject.
 *  For a carried chain, the AS SHOULD evaluate the preserved relationship.
@@ -334,9 +334,9 @@ Outside Token Exchange, a client registration MAY serve as a basis only if it id
 
 When the AS knows that policy requires delegation for a client and operation (a delegation requirement), it MUST enforce that requirement across all grant types the policy covers.  This includes rejecting an otherwise valid JWT assertion grant without `act`.
 
-For each target, the AS MUST limit issued authority to permissions that the grant and inputs permit and that the outermost actor may exercise for the subject.  When permission vocabularies differ, the AS MUST establish coverage using a mapping authorized by local policy.  Changing actor or key never expands authority.
+**Limiting authority.**  For each target, the AS MUST limit issued authority to permissions that the grant and inputs permit and that the outermost actor may exercise for the subject.  When permission vocabularies differ, the AS MUST establish coverage using a mapping authorized by local policy.  Changing actor or key never expands authority.
 
-An AS with authoritative knowledge of revocation SHOULD refuse to issue a token relying on the revoked delegation at any depth, including on continuation and refresh.  The AS determines reliance from trusted state, such as a recorded delegation basis, without relying on nested `act`.
+**Revoked delegations.**  An AS with authoritative knowledge of revocation SHOULD refuse to issue a token relying on the revoked delegation at any depth, including on continuation and refresh.  The AS determines reliance from trusted state, such as a recorded delegation basis, without relying on nested `act`.
 
 ## Constructing the Issued Chain {#constructing-the-issued-chain}
 
@@ -356,7 +356,9 @@ If the AS cannot construct the chain for any other reason, it MUST reject the re
 
 In a sender-constrained delegated token, top-level `cnf` ({{RFC7800}}) identifies the outermost actor's key or certificate.  Proof of possession alone does not identify that actor.
 
-The AS MUST establish a key or certificate as the outermost actor's before binding a delegated token to it.  The AS can establish this association only in the following cases.
+**Input binding.**  The applicable grant and proof specifications govern confirmation methods, proof validation and binding selection.  The AS MUST enforce input constraints independently of output binding, subject to [authorized rebind](#presenter-transitions).  Recipients MUST NOT treat tokens with unsupported confirmation methods as bearer tokens.
+
+**Associating a key with the actor.**  The AS MUST establish a key or certificate as the outermost actor's before binding a delegated token to it.  The AS can establish this association only in the following cases.
 
 *  A validated grant or input binds the key or certificate to the actor.  This includes a confirmation key or certificate in the actor's validated credential.
 *  The [authenticated client](#identifier-reconciliation) is that actor and proves possession in this request.
@@ -364,9 +366,7 @@ The AS MUST establish a key or certificate as the outermost actor's before bindi
 *  On the `refresh_token` grant, the requester provides fresh proof of possession of the [recorded key or certificate](#token-contents) for that actor.
 *  A companion profile establishes the association.
 
-The applicable grant and proof specifications govern confirmation methods, proof validation and binding selection.  The AS MUST enforce input constraints independently of output binding, subject to [authorized rebind](#presenter-transitions).  Recipients MUST NOT treat tokens with unsupported confirmation methods as bearer tokens.
-
-Requesting output binding does not by itself select a binding.  A DPoP proof ({{RFC9449}}) requests access token binding.  On rebind, proof of the input binding also requests access token binding if the AS establishes the key as the new actor's.  If it does not, the proof serves only to validate the input.
+**Output binding.**  Requesting output binding does not by itself select a binding.  A DPoP proof ({{RFC9449}}) requests access token binding.  On rebind, proof of the input binding also requests access token binding if the AS establishes the key as the new actor's.  If it does not, the proof serves only to validate the input.
 
 Certificate binding follows {{RFC8705}}.  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.
 
