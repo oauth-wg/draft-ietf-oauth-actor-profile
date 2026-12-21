@@ -258,7 +258,7 @@ The AS either establishes a new actor as the outermost actor or carries an inbou
 For every token issued under this profile, the AS MUST perform the following steps.
 
 1.  Validate the inputs under the applicable grant and input-type rules ({{token-exchange}}, {{jwt-assertion-grants}}, and {{authorization-code-and-refresh-token-grants}}), including any [inbound chain](#validating-an-inbound-chain).
-2.  Identify any [new actor or carried chain](#identifying-the-actor).  If there is neither, the AS MUST reject the request.
+2.  Identify any [new actor or carried chain](#identifying-the-actor).  If the AS identifies neither, it MUST reject the request.
 3.  Apply the [Delegation Check](#delegation-check) and its authority limit.
 4.  Construct [`act`](#constructing-the-issued-chain).
 5.  Apply [presenter binding](#delegated-pop-validation) where applicable.
