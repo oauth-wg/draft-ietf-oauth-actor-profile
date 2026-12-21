@@ -1083,6 +1083,8 @@ grant_type=refresh_token
 
 The AS authenticates the recorded actor and verifies the proof for WorkerJKT.  The new access token preserves `sub`, `act` and `cnf`.  Of the claims shown above, only `jti` changes, from `k7m2p9` to `q4t8v1`.  If the AS knows the recorded chain is lost, it returns `invalid_grant`.
 
+To call another API, the worker can present its Reports API token as `subject_token` without an `actor_token` and prove possession of WorkerJKT.  In this [bound continuation](#presenter-transitions), the issued token keeps `sub`, `act` and `cnf`, and its authority stays within `reports:generate`.
+
 ## Workers That Share a Client Registration {#workers-that-share-a-client-registration}
 
 Suppose two report workers authenticate as the same client, `report-service`.  Each presents a [JWT access token](#jwt-access-token-as-actor-credential) as `actor_token` and a DPoP proof for its own key.  The issuer, `https://idp.example.com`, names the worker in `sub`, addresses the token to the AS, and binds it to that worker's key.
