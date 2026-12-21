@@ -253,7 +253,7 @@ Applying this profile includes establishing delegation from an input without `ac
 The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
 {: #cumulative-requirements}
 
-The AS either establishes a new actor as the outermost actor or carries an inbound chain forward with its current actor ({{identifying-the-actor}}).
+Each token issued under this profile either names a new actor as its outermost actor or carries an inbound chain forward with its current actor ({{identifying-the-actor}}).
 
 For every token issued under this profile, the AS MUST perform the following steps.
 
