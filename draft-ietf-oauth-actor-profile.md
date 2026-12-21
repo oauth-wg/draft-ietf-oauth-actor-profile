@@ -354,7 +354,7 @@ If the AS cannot construct the chain for any other reason, it MUST reject the re
 
 ## Presenter Binding {#delegated-pop-validation}
 
-In a sender-constrained delegated token, top-level `cnf` ({{RFC7800}}) identifies the outermost actor's key or certificate.  Proof of possession alone does not identify that actor.
+In a sender-constrained delegated token, top-level `cnf` ({{RFC7800}}) identifies the outermost actor's key or certificate.  Proof of possession alone does not identify that actor.  Recipients MUST NOT treat tokens with unsupported confirmation methods as bearer tokens.
 
 The AS MUST establish a key or certificate as the outermost actor's before binding a delegated token to it.  The AS can establish this association only in the following cases.
 
@@ -364,16 +364,16 @@ The AS MUST establish a key or certificate as the outermost actor's before bindi
 *  On the `refresh_token` grant, the requester provides fresh proof of possession of the [recorded key or certificate](#token-contents) for that actor.
 *  A companion profile establishes the association.
 
-The applicable grant and proof specifications govern confirmation methods, proof validation and binding selection.  The AS MUST enforce input constraints independently of output binding, subject to [authorized rebind](#presenter-transitions).  Recipients MUST NOT treat tokens with unsupported confirmation methods as bearer tokens.
+The applicable grant and proof specifications govern confirmation methods, proof validation and binding selection.  The AS MUST enforce input constraints independently of output binding, subject to [authorized rebind](#presenter-transitions).
 
 Requesting output binding does not by itself select a binding.  A DPoP proof ({{RFC9449}}) requests access token binding.  On rebind, proof of the input binding also requests access token binding if the AS establishes the key as the new actor's.  If it does not, the proof serves only to validate the input.
 
 Certificate binding follows {{RFC8705}}.  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.
 
+On continuation, the AS selects no new key or certificate.  The [presenter transition](#presenter-transitions) determines the output binding.  For other delegated access token issuance, the AS MUST honor a requested binding to an established actor key.
+
 The AS MUST reject a request if it cannot associate the selected key with the outermost actor or if no output satisfies all applicable grant, registration, policy and [presenter transition](#presenter-transitions) requirements.  It MUST NOT substitute a key or drop a selected binding to resolve a conflict.
 {: #binding-by-proposed-key}
-
-On continuation, the AS selects no new key or certificate.  The [presenter transition](#presenter-transitions) determines the output binding.  For other delegated access token issuance, the AS MUST honor a requested binding to an established actor key.
 
 The AS MAY issue a bearer access token only if all applicable rules permit it.  This can occur when binding is optional, none is selected and no requested key is established as the actor's.  See [Assertion Binding](#assertion-binding) for the stricter rule on redemption of an unbound delegated assertion.
 
