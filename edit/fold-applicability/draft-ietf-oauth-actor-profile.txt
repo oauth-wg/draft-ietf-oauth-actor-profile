@@ -408,10 +408,20 @@ Table of Contents
       delegation basis establishes the client as a distinct actor for
       the resource owner.
 
-   This includes establishing delegation from an input without act.  The
-   AS MUST NOT fall back to non-delegated issuance if a required check
-   fails.  Resource Server Processing (Section 8) defines the
-   corresponding RS checks.
+   Otherwise, the AS processes the request under the applicable OAuth
+   specifications and local policy.
+
+   Applying this profile includes establishing delegation from an input
+   without act.  The AS MUST NOT fall back to non-delegated issuance if
+   a required check fails.  Resource Server Processing (Section 8)
+   defines the corresponding RS checks.
+
+   The requirements of this profile and applicable grant, credential and
+   proof specifications are cumulative unless this document states
+   otherwise.  The AS MUST enforce a credential's restrictions on the
+   requester, target, proof, reuse and output across roles unless this
+   document or the applicable grant or credential profile explicitly
+   defines a different rule for that role.
 
    For every token issued under this profile, the AS MUST perform the
    following steps.
@@ -429,13 +439,6 @@ Table of Contents
    MUST reject the request.  If the inputs are valid but the request
    fails a delegation requirement (Section 4.3), the AS returns
    actor_unauthorized.
-
-   The requirements of this profile and applicable grant, credential and
-   proof specifications are cumulative unless this document states
-   otherwise.  The AS MUST enforce a credential's restrictions on the
-   requester, target, proof, reuse and output across roles unless this
-   document or the applicable grant or credential profile explicitly
-   defines a different rule for that role.
 
    The AS MUST validate inputs before relying on their claims and MUST
    finish all checks before issuance.  For errors, see Token Endpoint
@@ -723,10 +726,10 @@ Table of Contents
 
 5.  Token Exchange
 
-   For an applicable exchange, the AS follows [RFC8693] and the issuance
-   procedure (Section 4).  The AS MUST reject the request with
-   invalid_request unless it recognizes exactly one supported type for
-   each input and permits its use as subject token (Section 5.1) or
+   For Token Exchange under this profile, the AS follows [RFC8693] and
+   the issuance procedure (Section 4).  The AS MUST reject the request
+   with invalid_request unless it recognizes exactly one supported type
+   for each input and permits its use as subject token (Section 5.1) or
    actor token (Section 5.2), as presented.
 
    The table lists eligible Token Exchange roles by credential.  Each
@@ -977,8 +980,8 @@ Table of Contents
    association only by matching (Section 3.3) sub to the authenticated
    client or by a method the grant profile defines.
 
-   The grant profile's redemption and output restrictions (Section 4)
-   apply by default.
+   The grant profile's redemption and output restrictions (Section 4,
+   Paragraph 6) apply by default.
 
 5.3.  "may_act" (Authorized Actor) Claim
 

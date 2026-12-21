@@ -1618,31 +1618,34 @@ act-object = {
           <p id="section-4-3.4.1">On the <span><a href="#authorization-code-grant" class="internal xref">authorization code grant</a> (<a href="#authorization-code-grant" class="auto internal xref">Section 7.1</a>)</span>, an independent delegation basis establishes the client as a distinct actor for the resource owner.<a href="#section-4-3.4.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-4-4">This includes establishing delegation from an input without <code>act</code>.  The AS <span class="bcp14">MUST NOT</span> fall back to non-delegated issuance if a required check fails.  <span><a href="#resource-server-processing" class="internal xref">Resource Server Processing</a> (<a href="#resource-server-processing" class="auto internal xref">Section 8</a>)</span> defines the corresponding RS checks.<a href="#section-4-4" class="pilcrow">¶</a></p>
-<p id="section-4-5">For every token issued under this profile, the AS <span class="bcp14">MUST</span> perform the following steps.<a href="#section-4-5" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="compact type-1" id="section-4-6">
-<li id="section-4-6.1">
-          <p id="section-4-6.1.1">Validate the inputs under the applicable grant and input-type rules (<a href="#token-exchange" class="auto internal xref">Section 5</a>, <a href="#jwt-assertion-grants" class="auto internal xref">Section 6</a>, and <a href="#authorization-code-and-refresh-token-grants" class="auto internal xref">Section 7</a>), including any <span><a href="#validating-an-inbound-chain" class="internal xref">inbound chain</a> (<a href="#validating-an-inbound-chain" class="auto internal xref">Section 4.1</a>)</span>.<a href="#section-4-6.1.1" class="pilcrow">¶</a></p>
+<p id="section-4-4">Otherwise, the AS processes the request under the applicable OAuth specifications and local policy.<a href="#section-4-4" class="pilcrow">¶</a></p>
+<p id="section-4-5">Applying this profile includes establishing delegation from an input without <code>act</code>.  The AS <span class="bcp14">MUST NOT</span> fall back to non-delegated issuance if a required check fails.  <span><a href="#resource-server-processing" class="internal xref">Resource Server Processing</a> (<a href="#resource-server-processing" class="auto internal xref">Section 8</a>)</span> defines the corresponding RS checks.<a href="#section-4-5" class="pilcrow">¶</a></p>
+<div id="cumulative-requirements">
+<p id="section-4-6">The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS <span class="bcp14">MUST</span> enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.<a href="#section-4-6" class="pilcrow">¶</a></p>
+</div>
+<p id="section-4-7">For every token issued under this profile, the AS <span class="bcp14">MUST</span> perform the following steps.<a href="#section-4-7" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="compact type-1" id="section-4-8">
+<li id="section-4-8.1">
+          <p id="section-4-8.1.1">Validate the inputs under the applicable grant and input-type rules (<a href="#token-exchange" class="auto internal xref">Section 5</a>, <a href="#jwt-assertion-grants" class="auto internal xref">Section 6</a>, and <a href="#authorization-code-and-refresh-token-grants" class="auto internal xref">Section 7</a>), including any <span><a href="#validating-an-inbound-chain" class="internal xref">inbound chain</a> (<a href="#validating-an-inbound-chain" class="auto internal xref">Section 4.1</a>)</span>.<a href="#section-4-8.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-6.2">
-          <p id="section-4-6.2.1">Identify any <span><a href="#identifying-the-actor" class="internal xref">new actor or carried chain</a> (<a href="#identifying-the-actor" class="auto internal xref">Section 4.2</a>)</span>.<a href="#section-4-6.2.1" class="pilcrow">¶</a></p>
+        <li id="section-4-8.2">
+          <p id="section-4-8.2.1">Identify any <span><a href="#identifying-the-actor" class="internal xref">new actor or carried chain</a> (<a href="#identifying-the-actor" class="auto internal xref">Section 4.2</a>)</span>.<a href="#section-4-8.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-6.3">
-          <p id="section-4-6.3.1">Apply the <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 4.3</a>)</span> and its authority limit.<a href="#section-4-6.3.1" class="pilcrow">¶</a></p>
+        <li id="section-4-8.3">
+          <p id="section-4-8.3.1">Apply the <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 4.3</a>)</span> and its authority limit.<a href="#section-4-8.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-6.4">
-          <p id="section-4-6.4.1">Construct <span><a href="#constructing-the-issued-chain" class="internal xref"><code>act</code></a> (<a href="#constructing-the-issued-chain" class="auto internal xref">Section 4.4</a>)</span>.<a href="#section-4-6.4.1" class="pilcrow">¶</a></p>
+        <li id="section-4-8.4">
+          <p id="section-4-8.4.1">Construct <span><a href="#constructing-the-issued-chain" class="internal xref"><code>act</code></a> (<a href="#constructing-the-issued-chain" class="auto internal xref">Section 4.4</a>)</span>.<a href="#section-4-8.4.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-6.5">
-          <p id="section-4-6.5.1">Apply <span><a href="#delegated-pop-validation" class="internal xref">presenter binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 4.5</a>)</span> where applicable.<a href="#section-4-6.5.1" class="pilcrow">¶</a></p>
+        <li id="section-4-8.5">
+          <p id="section-4-8.5.1">Apply <span><a href="#delegated-pop-validation" class="internal xref">presenter binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 4.5</a>)</span> where applicable.<a href="#section-4-8.5.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-6.6">
-          <p id="section-4-6.6.1">Issue the token (<a href="#token-contents" class="auto internal xref">Section 4.6</a>).<a href="#section-4-6.6.1" class="pilcrow">¶</a></p>
+        <li id="section-4-8.6">
+          <p id="section-4-8.6.1">Issue the token (<a href="#token-contents" class="auto internal xref">Section 4.6</a>).<a href="#section-4-8.6.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="section-4-7">If step 2 identifies neither a new actor nor a carried chain, the AS <span class="bcp14">MUST</span> reject the request.  If the inputs are valid but the request fails a <span><a href="#delegation-check" class="internal xref">delegation requirement</a> (<a href="#delegation-check" class="auto internal xref">Section 4.3</a>)</span>, the AS returns <code>actor_unauthorized</code>.<a href="#section-4-7" class="pilcrow">¶</a></p>
-<p id="section-4-8">The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS <span class="bcp14">MUST</span> enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.<a href="#section-4-8" class="pilcrow">¶</a></p>
-<p id="section-4-9">The AS <span class="bcp14">MUST</span> validate inputs before relying on their claims and <span class="bcp14">MUST</span> finish all checks before issuance.  For errors, see <span><a href="#token-endpoint-errors" class="internal xref">Token Endpoint Errors</a> (<a href="#token-endpoint-errors" class="auto internal xref">Section 9</a>)</span>.<a href="#section-4-9" class="pilcrow">¶</a></p>
+<p id="section-4-9">If step 2 identifies neither a new actor nor a carried chain, the AS <span class="bcp14">MUST</span> reject the request.  If the inputs are valid but the request fails a <span><a href="#delegation-check" class="internal xref">delegation requirement</a> (<a href="#delegation-check" class="auto internal xref">Section 4.3</a>)</span>, the AS returns <code>actor_unauthorized</code>.<a href="#section-4-9" class="pilcrow">¶</a></p>
+<p id="section-4-10">The AS <span class="bcp14">MUST</span> validate inputs before relying on their claims and <span class="bcp14">MUST</span> finish all checks before issuance.  For errors, see <span><a href="#token-endpoint-errors" class="internal xref">Token Endpoint Errors</a> (<a href="#token-endpoint-errors" class="auto internal xref">Section 9</a>)</span>.<a href="#section-4-10" class="pilcrow">¶</a></p>
 <div id="validating-an-inbound-chain">
 <section id="section-4.1">
         <h3 id="name-validating-an-inbound-chain">
@@ -1844,7 +1847,7 @@ act-object = {
       <h2 id="name-token-exchange">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-token-exchange" class="section-name selfRef">Token Exchange</a>
       </h2>
-<p id="section-5-1">For an applicable exchange, the AS follows <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and the <span><a href="#issuing-a-delegated-token" class="internal xref">issuance procedure</a> (<a href="#issuing-a-delegated-token" class="auto internal xref">Section 4</a>)</span>.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless it recognizes exactly one supported type for each input and permits its use as <span><a href="#subject-tokens" class="internal xref">subject token</a> (<a href="#subject-tokens" class="auto internal xref">Section 5.1</a>)</span> or <span><a href="#actor-tokens" class="internal xref">actor token</a> (<a href="#actor-tokens" class="auto internal xref">Section 5.2</a>)</span>, as presented.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-1">For Token Exchange under this profile, the AS follows <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and the <span><a href="#issuing-a-delegated-token" class="internal xref">issuance procedure</a> (<a href="#issuing-a-delegated-token" class="auto internal xref">Section 4</a>)</span>.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless it recognizes exactly one supported type for each input and permits its use as <span><a href="#subject-tokens" class="internal xref">subject token</a> (<a href="#subject-tokens" class="auto internal xref">Section 5.1</a>)</span> or <span><a href="#actor-tokens" class="internal xref">actor token</a> (<a href="#actor-tokens" class="auto internal xref">Section 5.2</a>)</span>, as presented.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <p id="section-5-2">The table lists eligible Token Exchange roles by credential.  Each use requires permission under the credential rules and AS policy.  Format alone never authorizes a role.  An AS need not support every combination.  <span><a href="#extension-points" class="internal xref">Extensions</a> (<a href="#extension-points" class="auto internal xref">Section 11</a>)</span> can add credentials.<a href="#section-5-2" class="pilcrow">¶</a></p>
 <span id="name-token-exchange-roles"></span><div id="token-exchange-roles">
 <table class="center" id="table-3">
@@ -2119,7 +2122,7 @@ act-object = {
           </h4>
 <p id="section-5.2.3-1">The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless <code>sub</code> identifies the party presenting the assertion.  Naming a redeemer is insufficient.<a href="#section-5.2.3-1" class="pilcrow">¶</a></p>
 <p id="section-5.2.3-2">The AS follows the grant profile's rules for establishing this association or, absent such rules, its agreement with the issuer.  If the assertion lacks top-level <code>cnf</code>, the AS can establish the association only by <span><a href="#identifier-reconciliation" class="internal xref">matching</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 3.3</a>)</span> <code>sub</code> to the authenticated client or by a method the grant profile defines.<a href="#section-5.2.3-2" class="pilcrow">¶</a></p>
-<p id="section-5.2.3-3">The grant profile's <span><a href="#issuing-a-delegated-token" class="internal xref">redemption and output restrictions</a> (<a href="#issuing-a-delegated-token" class="auto internal xref">Section 4</a>)</span> apply by default.<a href="#section-5.2.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.2.3-3">The grant profile's <span><a href="#cumulative-requirements" class="internal xref">redemption and output restrictions</a> (<a href="#cumulative-requirements" class="auto internal xref">Section 4, Paragraph 6</a>)</span> apply by default.<a href="#section-5.2.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
