@@ -463,7 +463,7 @@ The AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}
 
 The AS MUST NOT accept a refresh token from another issuer as `subject_token` or any refresh token as `actor_token`.
 
-The AS MUST validate the token and recover the subject, authorized scope and any recorded chain from trusted grant state.  This state can be stored in the token if the AS protects the state's integrity.  The recorded chain is the inbound chain for [issuance](#issuing-a-delegated-token).  The refresh token's client can instead carry the recorded chain forward with the [`refresh_token` grant](#refresh-token-grant).
+The AS MUST validate the token and recover the subject, authorized scope and any recorded chain from trusted grant state.  This state can be stored in the token if the AS protects the state's integrity.  The recorded chain is the inbound chain for [issuance](#issuing-a-delegated-token).  Under this profile, exchanging a refresh token requires a new actor.  The refresh token's client can instead carry the recorded chain forward with the [`refresh_token` grant](#refresh-token-grant).
 
 The AS MUST reject the request with `invalid_request` unless the AS's rules for the refresh token's client binding, sender constraint, rotation and cross-client presentation permit this use by the requester.
 
@@ -560,7 +560,7 @@ Rebind:
 
 On redemption, the client presents a JWT authorization grant ({{RFC7521}}) in the `assertion` parameter.  The grant type is `urn:ietf:params:oauth:grant-type:jwt-bearer` ({{Section 2.1 of RFC7523}}) or another grant type specified for that purpose.  The grant profile and client registration can restrict that choice.
 
-The AS can also accept a JWT assertion grant as `subject_token` or `actor_token` in [Token Exchange](#token-exchange-roles).
+The AS can also accept a JWT assertion grant as `subject_token` or `actor_token` in [Token Exchange](#token-exchange-roles).  An assertion carrying `act` cannot serve as an [actor credential](#actor-tokens).
 
 ## Validating the Assertion {#validating-the-assertion}
 
