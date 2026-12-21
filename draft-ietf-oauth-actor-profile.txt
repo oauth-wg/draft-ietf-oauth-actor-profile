@@ -916,6 +916,9 @@ Table of Contents
    scope and any recorded chain from trusted grant state.  This state
    can be stored in the token if the AS protects the state's integrity.
    The recorded chain is the inbound chain for issuance (Section 4).
+   Under this profile, exchanging a refresh token requires a new actor.
+   The refresh token's client can instead carry the recorded chain
+   forward with the refresh_token grant (Section 7.2).
 
    The AS MUST reject the request with invalid_request unless the AS's
    rules for the refresh token's client binding, sender constraint,
@@ -1052,6 +1055,10 @@ Table of Contents
    urn:ietf:params:oauth:grant-type:jwt-bearer (Section 2.1 of
    [RFC7523]) or another grant type specified for that purpose.  The
    grant profile and client registration can restrict that choice.
+
+   The AS can also accept a JWT assertion grant as subject_token or
+   actor_token in Token Exchange (Table 3).  An assertion carrying act
+   cannot serve as an actor credential (Section 5.3).
 
 6.1.  Validating the Assertion
 
