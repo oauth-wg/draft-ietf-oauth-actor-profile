@@ -463,7 +463,7 @@ The AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}
 
 The AS MUST NOT accept a refresh token from another issuer as `subject_token` or any refresh token as `actor_token`.
 
-The AS MUST validate the token and recover the subject, authorized scope and any recorded chain from trusted grant state.  This state can be stored in the token if the AS protects the state's integrity.  The recorded chain is the inbound chain for [issuance](#issuing-a-delegated-token).
+The AS MUST validate the token and recover the subject, authorized scope and any recorded chain from trusted grant state.  This state can be stored in the token if the AS protects the state's integrity.  The recorded chain is the inbound chain for [issuance](#issuing-a-delegated-token).  To carry the recorded chain forward without a new actor, the client uses the [`refresh_token` grant](#refresh-token-grant).
 
 The AS MUST reject the request with `invalid_request` unless the AS's rules for the refresh token's client binding, sender constraint, rotation and cross-client presentation permit this use by the requester.
 
@@ -560,9 +560,11 @@ Rebind:
 
 On redemption, the client presents a JWT authorization grant ({{RFC7521}}) in the `assertion` parameter.  The grant type is `urn:ietf:params:oauth:grant-type:jwt-bearer` ({{Section 2.1 of RFC7523}}) or another grant type specified for that purpose.  The grant profile and client registration can restrict that choice.
 
+The AS can also accept a JWT assertion grant as `subject_token` or `actor_token` in [Token Exchange](#token-exchange-roles).  The rules in this section apply to redemption and both Token Exchange roles unless they name one.
+
 ## Validating the Assertion {#validating-the-assertion}
 
-For redemption and either [Token Exchange](#token-exchange) input role, the AS MUST validate the assertion under {{Section 3 of RFC7523}} and its grant profile.  The AS MUST distinguish grants from other JWTs under the grant profile or, absent one, its agreement with the issuer ({{Section 3.12 of RFC8725}}).  Client authentication assertions follow [Actor Tokens](#actor-tokens) only when also presented as `actor_token`.
+The AS MUST validate the assertion under {{Section 3 of RFC7523}} and its grant profile.  The AS MUST distinguish grants from other JWTs under the grant profile or, absent one, its agreement with the issuer ({{Section 3.12 of RFC8725}}).  Client authentication assertions follow [Actor Tokens](#actor-tokens) only when also presented as `actor_token`.
 
 ## Delegation in the Assertion {#delegation-in-the-assertion}
 
