@@ -246,7 +246,12 @@ Where this profile is required or selected, the AS applies it to a request if an
 *  The `subject_token` or assertion grant contains `act`, or trusted grant state records delegation.
 *  On the [authorization code grant](#authorization-code-grant), an independent delegation basis establishes the client as a distinct actor for the resource owner.
 
-This includes establishing delegation from an input without `act`.  The AS MUST NOT fall back to non-delegated issuance if a required check fails.  [Resource Server Processing](#resource-server-processing) defines the corresponding RS checks.
+Otherwise, the AS processes the request under the applicable OAuth specifications and local policy.
+
+Applying this profile includes establishing delegation from an input without `act`.  The AS MUST NOT fall back to non-delegated issuance if a required check fails.  [Resource Server Processing](#resource-server-processing) defines the corresponding RS checks.
+
+The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
+{: #cumulative-requirements}
 
 For every token issued under this profile, the AS MUST perform the following steps.
 
@@ -259,8 +264,6 @@ For every token issued under this profile, the AS MUST perform the following ste
 {: spacing="compact"}
 
 If step 2 identifies neither a new actor nor a carried chain, the AS MUST reject the request.  If the inputs are valid but the request fails a [delegation requirement](#delegation-check), the AS returns `actor_unauthorized`.
-
-The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
 
 The AS MUST validate inputs before relying on their claims and MUST finish all checks before issuance.  For errors, see [Token Endpoint Errors](#token-endpoint-errors).
 
@@ -390,7 +393,7 @@ When issuing a refresh token alongside a token carrying `act`, the AS MUST recor
 
 # Token Exchange {#token-exchange}
 
-For an applicable exchange, the AS follows {{RFC8693}} and the [issuance procedure](#issuing-a-delegated-token).  The AS MUST reject the request with `invalid_request` unless it recognizes exactly one supported type for each input and permits its use as [subject token](#subject-tokens) or [actor token](#actor-tokens), as presented.
+For Token Exchange under this profile, the AS follows {{RFC8693}} and the [issuance procedure](#issuing-a-delegated-token).  The AS MUST reject the request with `invalid_request` unless it recognizes exactly one supported type for each input and permits its use as [subject token](#subject-tokens) or [actor token](#actor-tokens), as presented.
 
 The table lists eligible Token Exchange roles by credential.  Each use requires permission under the credential rules and AS policy.  Format alone never authorizes a role.  An AS need not support every combination.  [Extensions](#extension-points) can add credentials.
 
@@ -516,7 +519,7 @@ The AS MUST reject the request with `invalid_request` unless `sub` identifies th
 
 The AS follows the grant profile's rules for establishing this association or, absent such rules, its agreement with the issuer.  If the assertion lacks top-level `cnf`, the AS can establish the association only by [matching](#identifier-reconciliation) `sub` to the authenticated client or by a method the grant profile defines.
 
-The grant profile's [redemption and output restrictions](#issuing-a-delegated-token) apply by default.
+The grant profile's [redemption and output restrictions](#cumulative-requirements) apply by default.
 
 ## "may_act" (Authorized Actor) Claim {#may-act-authorized-actor-claim}
 
