@@ -253,7 +253,7 @@ Applying this profile includes establishing delegation from an input without `ac
 The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
 {: #cumulative-requirements}
 
-Depending on the grant, the AS either establishes a new actor as the outermost actor or carries an inbound chain forward with its current actor ({{identifying-the-actor}}).
+The AS either establishes a new actor as the outermost actor or carries an inbound chain forward with its current actor ({{identifying-the-actor}}).
 
 For every token issued under this profile, the AS MUST perform the following steps.
 
@@ -265,7 +265,7 @@ For every token issued under this profile, the AS MUST perform the following ste
 6.  Issue the token ({{token-contents}}).
 {: spacing="compact"}
 
-The AS MUST validate inputs before relying on their claims and MUST finish all checks before issuance.  If the inputs are valid but the request fails a [delegation requirement](#delegation-check), the AS returns `actor_unauthorized`.  For other errors, see [Token Endpoint Errors](#token-endpoint-errors).
+The AS MUST validate inputs before relying on their claims and MUST finish all checks before issuance.  If the inputs are valid but the request fails a [delegation requirement](#delegation-check), the AS returns `actor_unauthorized`.  For errors, see [Token Endpoint Errors](#token-endpoint-errors).
 
 ## Validating an Inbound Chain {#validating-an-inbound-chain}
 
