@@ -424,6 +424,28 @@ Subject to [authorized rebind](#presenter-transitions), the AS MUST enforce each
 *  A sender-constrained input lacks applicable authorization or proof rules.
 *  The exchange requires DPoP proofs for two different keys and no implemented extension specifies how to convey and validate both.
 
+## Presenter Transitions {#presenter-transitions}
+
+A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
+
+Even if continuation is possible, the AS MUST reject the request with `actor_unauthorized` when all three conditions hold.
+
+*  Local policy requires the client to become a new actor.
+*  Any [actor credential](#actor-tokens) that the request presents is valid.
+*  No [source of a new actor](#identifying-the-actor) establishes the client as that actor.
+{: spacing="compact"}
+
+For delegated exchange, the AS MUST apply exactly one of the following transitions [permitted for the input type](#subject-tokens).  It MUST reject the request with `invalid_request` if none applies.  Continuation requires that no new actor was established.
+
+Bound continuation:
+: The `subject_token` is bound.  The AS MUST verify the requester's proof against that binding.  Bound output retains that binding.  The AS MAY remove it only if local policy and all applicable input, request and output rules permit removal.
+
+Bearer continuation:
+: The `subject_token` is unbound.  The AS MUST verify that the authenticated requester [matches](#identifier-reconciliation) its outermost actor.  The output remains unbound.
+
+Rebind:
+: The AS establishes a new actor and MUST verify the new presenter's proof for bound output ({{delegated-pop-validation}}).  All [subject token conditions](#subject-tokens) apply.  The AS can dispense with proof of the `subject_token` binding only where its type permits superseding that binding and no other applicable rule requires proof.
+
 ## Subject Tokens {#subject-tokens}
 
 The AS MUST establish the subject and any applicable chain and binding from the validated `subject_token` or its trusted grant state.  The table limits [presenter transitions](#presenter-transitions) and scope by input type.
@@ -533,28 +555,6 @@ Naming the authenticated client does not establish it as the actor.  The AS MUST
 For example, if policy requires the client to become a new actor, mTLS client authentication and a matching `may_act` alone leave that requirement unmet.  The AS returns [`actor_unauthorized`](#presenter-transitions).
 
 The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is absent, the `subject_token`'s `iss` takes its place.  If both are absent, there is no canonical identifier.  For a present but invalid `may_act.iss` (not a StringOrURI), the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
-
-## Presenter Transitions {#presenter-transitions}
-
-A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
-
-Even if continuation is possible, the AS MUST reject the request with `actor_unauthorized` when all three conditions hold.
-
-*  Local policy requires the client to become a new actor.
-*  Any [actor credential](#actor-tokens) that the request presents is valid.
-*  No [source of a new actor](#identifying-the-actor) establishes the client as that actor.
-{: spacing="compact"}
-
-For delegated exchange, the AS MUST apply exactly one of the following transitions [permitted for the input type](#subject-tokens).  It MUST reject the request with `invalid_request` if none applies.  Continuation requires that no new actor was established.
-
-Bound continuation:
-: The `subject_token` is bound.  The AS MUST verify the requester's proof against that binding.  Bound output retains that binding.  The AS MAY remove it only if local policy and all applicable input, request and output rules permit removal.
-
-Bearer continuation:
-: The `subject_token` is unbound.  The AS MUST verify that the authenticated requester [matches](#identifier-reconciliation) its outermost actor.  The output remains unbound.
-
-Rebind:
-: The AS establishes a new actor and MUST verify the new presenter's proof for bound output ({{delegated-pop-validation}}).  All [subject token conditions](#subject-tokens) apply.  The AS can dispense with proof of the `subject_token` binding only where its type permits superseding that binding and no other applicable rule requires proof.
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
