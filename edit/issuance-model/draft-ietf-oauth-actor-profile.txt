@@ -423,9 +423,9 @@ Table of Contents
    document or the applicable grant or credential profile explicitly
    defines a different rule for that role.
 
-   The AS either establishes a new actor as the outermost actor or
-   carries an inbound chain forward with its current actor
-   (Section 4.2).
+   Each token issued under this profile either names a new actor as its
+   outermost actor or carries an inbound chain forward with its current
+   actor (Section 4.2).
 
    For every token issued under this profile, the AS MUST perform the
    following steps.
