@@ -155,35 +155,6 @@ Grant Profile:
 
 Examples can omit unrelated details.  Dot notation identifies nested members, such as `act.sub`.
 
-# Applicability {#applicability}
-
-A grant or credential profile, local policy or a [resource requirement](#protected-resource-metadata) can require this profile for delegated access.  An AS or RS can also select it by configuration before validation.
-
-Where this profile is required or selected, the AS applies it to a request if any of the following holds.
-
-*  Policy or the applicable profile requires delegation.
-*  The request includes `actor_token` or a companion-defined credential or parameter for establishing a new actor.
-*  The `subject_token` or assertion grant contains `act`, or trusted grant state records delegation.
-*  On the [authorization code grant](#authorization-code-grant), an independent delegation basis establishes the client as a distinct actor for the resource owner.
-
-This includes establishing delegation from an input without `act`.  The AS MUST NOT fall back to non-delegated issuance if a required check fails.  [Resource Server Processing](#resource-server-processing) defines the corresponding RS checks.  Other requests remain subject to the applicable specifications and local policy.
-
-The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
-
-The table lists eligible Token Exchange roles by credential.  Each use requires permission under the credential rules and AS policy.  Format alone never authorizes a role.  An AS need not support every combination.  [Extensions](#extension-points) can add credentials.
-
-| Credential | Subject token | Actor token | Output |
-|---|---|---|---|
-| JWT assertion grant | Yes | Yes | Yes |
-| JWT access token | Yes | Yes | Yes |
-| [JWT client assertion](#jwt-client-assertion) | No | Yes | No |
-| ID Token | Yes | No | No |
-| Refresh token | Yes | No | No |
-| Opaque access token with [introspection](#token-introspection) | No | No | Yes |
-{: title="Token Exchange Roles"}
-
-The Output column excludes any refresh token issued alongside the requested token.
-
 # Actor Representation {#actor-representation}
 
 ## Actor Object {#actor-object}
@@ -212,7 +183,7 @@ Issuers and recipients MUST ignore actor members that no applicable specificatio
 
 Per-actor confirmation members such as `act.cnf` are extension data with no proof-of-possession semantics here.  An inherited value can differ from top-level `cnf`.
 
-{{Section 4.1 of RFC8693}} permits an actor object without `iss`.  A recipient [applying this profile](#applicability) MUST reject a token or assertion containing such an object.  It MUST NOT infer the missing namespace.
+{{Section 4.1 of RFC8693}} permits an actor object without `iss`.  A recipient applying this profile MUST reject a token or assertion containing such an object.  It MUST NOT infer the missing namespace.
 
 ## Actor Identity {#actor-identity}
 
@@ -265,6 +236,22 @@ An issuer MUST [validate and construct the chain](#issuing-a-delegated-token), i
 The issuer MUST signal any new or known inbound omission under such an extension or reject the request as an [input-validation failure](#token-endpoint-errors-by-operation).
 
 # Issuing a Delegated Token {#issuing-a-delegated-token}
+
+A grant or credential profile, local policy or a [resource requirement](#protected-resource-metadata) can require this profile for delegated access.  An AS or RS can also select it by configuration before validation.
+
+Where this profile is required or selected, the AS applies it to a request if any of the following holds.
+
+*  Policy or the applicable profile requires delegation.
+*  The request includes `actor_token` or a companion-defined credential or parameter for establishing a new actor.
+*  The `subject_token` or assertion grant contains `act`, or trusted grant state records delegation.
+*  On the [authorization code grant](#authorization-code-grant), an independent delegation basis establishes the client as a distinct actor for the resource owner.
+
+Otherwise, the AS processes the request under the applicable OAuth specifications and local policy.
+
+Applying this profile includes establishing delegation from an input without `act`.  The AS MUST NOT fall back to non-delegated issuance if a required check fails.  [Resource Server Processing](#resource-server-processing) defines the corresponding RS checks.
+
+The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
+{: #cumulative-requirements}
 
 For every token issued under this profile, the AS MUST perform the following steps.
 
@@ -406,9 +393,23 @@ When issuing a refresh token alongside a token carrying `act`, the AS MUST recor
 
 # Token Exchange {#token-exchange}
 
-For an [applicable](#applicability) exchange, the AS follows {{RFC8693}} and the [issuance procedure](#issuing-a-delegated-token).  The AS MUST reject the request with `invalid_request` unless it recognizes exactly one supported type for each input and permits its use as [subject token](#subject-tokens) or [actor token](#actor-tokens), as presented.
+For Token Exchange under this profile, the AS follows {{RFC8693}} and the [issuance procedure](#issuing-a-delegated-token).  The AS MUST reject the request with `invalid_request` unless it recognizes exactly one supported type for each input and permits its use as [subject token](#subject-tokens) or [actor token](#actor-tokens), as presented.
 
-For the [permitted roles](#applicability), `subject_token_type`, `actor_token_type` and `requested_token_type` use the prefix `urn:ietf:params:oauth:token-type:` with the following suffixes.
+The table lists eligible Token Exchange roles by credential.  Each use requires permission under the credential rules and AS policy.  Format alone never authorizes a role.  An AS need not support every combination.  [Extensions](#extension-points) can add credentials.
+
+| Credential | Subject token | Actor token | Output |
+|---|---|---|---|
+| JWT assertion grant | Yes | Yes | Yes |
+| JWT access token | Yes | Yes | Yes |
+| [JWT client assertion](#jwt-client-assertion) | No | Yes | No |
+| ID Token | Yes | No | No |
+| Refresh token | Yes | No | No |
+| Opaque access token with [introspection](#token-introspection) | No | No | Yes |
+{: #token-exchange-roles title="Token Exchange Roles"}
+
+The Output column excludes any refresh token issued alongside the requested token.
+
+For the [permitted roles](#token-exchange-roles), `subject_token_type`, `actor_token_type` and `requested_token_type` use the prefix `urn:ietf:params:oauth:token-type:` with the following suffixes.
 
 *  `jwt` for [JWT client assertions](#jwt-client-assertion) and [JWT assertion grants](#jwt-assertion-grants), unless the grant profile specifies another type for its grants.
 *  `access_token` for access tokens.
@@ -518,7 +519,7 @@ The AS MUST reject the request with `invalid_request` unless `sub` identifies th
 
 The AS follows the grant profile's rules for establishing this association or, absent such rules, its agreement with the issuer.  If the assertion lacks top-level `cnf`, the AS can establish the association only by [matching](#identifier-reconciliation) `sub` to the authenticated client or by a method the grant profile defines.
 
-The grant profile's [redemption and output restrictions](#applicability) apply by default.
+The grant profile's [redemption and output restrictions](#cumulative-requirements) apply by default.
 
 ## "may_act" (Authorized Actor) Claim {#may-act-authorized-actor-claim}
 
@@ -623,7 +624,7 @@ If the AS cannot meet this requirement, it MUST reject the request with `invalid
 
 ## Validating a Delegated Request {#validating-a-delegated-request}
 
-On a path [using this profile](#applicability), the RS treats a request as delegated if any of the following holds.
+On a path [using this profile](#issuing-a-delegated-token), the RS treats a request as delegated if any of the following holds.
 
 *  The JWT access token or active [introspection response](#token-introspection) contains `act`.
 *  The active introspection response contains `chain_complete`.
@@ -696,7 +697,7 @@ The following rules govern the `chain_complete` boolean.
 
 # Token Endpoint Errors {#token-endpoint-errors}
 
-For requests [within scope](#applicability), the AS MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches and chain processing, but not `may_act` matching, which affects only the [Delegation Check](#delegation-check).
+For requests [within scope](#issuing-a-delegated-token), the AS MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches and chain processing, but not `may_act` matching, which affects only the [Delegation Check](#delegation-check).
 
 Failed client authentication takes precedence over actor validation.  Input-validation failures take precedence over delegation denials.  Unless client authentication failed, a temporary inability to decide is a server error (HTTP 5xx).  For example, a revocation service might be unavailable.  The client can retry the request.
 
