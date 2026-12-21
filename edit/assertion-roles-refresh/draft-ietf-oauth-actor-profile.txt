@@ -878,9 +878,9 @@ Table of Contents
    The AS MUST validate the token and recover the subject, authorized
    scope and any recorded chain from trusted grant state.  This state
    can be stored in the token if the AS protects the state's integrity.
-   The recorded chain is the inbound chain for issuance (Section 4).  To
-   carry the recorded chain forward without a new actor, the client uses
-   the refresh_token grant (Section 7.2).
+   The recorded chain is the inbound chain for issuance (Section 4).
+   The refresh token's client can instead carry the recorded chain
+   forward with the refresh_token grant (Section 7.2).
 
    The AS MUST reject the request with invalid_request unless the AS's
    rules for the refresh token's client binding, sender constraint,
@@ -1054,15 +1054,14 @@ Table of Contents
    grant profile and client registration can restrict that choice.
 
    The AS can also accept a JWT assertion grant as subject_token or
-   actor_token in Token Exchange (Table 3).  The rules in this section
-   apply to redemption and both Token Exchange roles unless they name
-   one.
+   actor_token in Token Exchange (Table 3).
 
 6.1.  Validating the Assertion
 
-   The AS MUST validate the assertion under Section 3 of [RFC7523] and
-   its grant profile.  The AS MUST distinguish grants from other JWTs
-   under the grant profile or, absent one, its agreement with the issuer
+   For redemption and either Token Exchange (Section 5) input role, the
+   AS MUST validate the assertion under Section 3 of [RFC7523] and its
+   grant profile.  The AS MUST distinguish grants from other JWTs under
+   the grant profile or, absent one, its agreement with the issuer
    (Section 3.12 of [RFC8725]).  Client authentication assertions follow
    Actor Tokens (Section 5.2) only when also presented as actor_token.
 
