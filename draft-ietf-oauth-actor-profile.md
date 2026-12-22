@@ -311,7 +311,11 @@ A pair derived from `client_id` MUST identify one actor across all tenants the A
 *  Client identifiers are unique only within a tenant.  The namespace is then that tenant's.
 *  Using the AS issuer identifier could collide with another entity's (`iss`, `sub`) in a token the AS issues.
 
-When the request requires the client as actor and any [actor credential](#actor-tokens) presented is valid, the AS MUST reject the request with `actor_unauthorized` if the AS lacks a required client-namespace identifier or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
+Even if [continuation](#presenter-transitions) is possible, the AS MUST reject the request with `actor_unauthorized` when all three conditions hold.
+
+*  The request requires the client as actor or, in Token Exchange, local policy requires the client to become a new actor.
+*  Any [actor credential](#actor-tokens) that the request presents is valid.
+*  No source above establishes the client as that actor, or the AS cannot derive the client's pair because it lacks a required client-namespace identifier or the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
 
 A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
@@ -426,14 +430,7 @@ Subject to [authorized rebind](#presenter-transitions), the AS MUST enforce each
 
 A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
 
-Even if continuation is possible, the AS MUST reject the request with `actor_unauthorized` when all three conditions hold.
-
-*  Local policy requires the client to become a new actor.
-*  Any [actor credential](#actor-tokens) that the request presents is valid.
-*  No [source of a new actor](#identifying-the-actor) establishes the client as that actor.
-{: spacing="compact"}
-
-For delegated exchange, the AS MUST apply exactly one of the following transitions [permitted for the input type](#subject-tokens).  It MUST reject the request with `invalid_request` if none applies.  Continuation requires that no new actor was established.
+For delegated exchange, the AS MUST apply exactly one of the following transitions [permitted for the input type](#subject-tokens).  It MUST reject the request with `invalid_request` if none applies.  Continuation requires that no new actor was established.  {{identifying-the-actor}} specifies when the AS rejects a request because the client must become the actor.
 
 Bound continuation:
 : The `subject_token` is bound.  The AS MUST verify the requester's proof against that binding.  Bound output retains that binding.  The AS MAY remove it only if local policy and all applicable input, request and output rules permit removal.
@@ -550,7 +547,7 @@ In a validated `subject_token`, `may_act` ({{Section 4.4 of RFC8693}}) MAY satis
 
 Naming the authenticated client does not establish it as the actor.  The AS MUST NOT copy `may_act` into an issued token.
 
-For example, if policy requires the client to become a new actor, mTLS client authentication and a matching `may_act` alone leave that requirement unmet.  The AS returns [`actor_unauthorized`](#presenter-transitions).
+For example, if policy requires the client to become a new actor, mTLS client authentication and a matching `may_act` alone leave that requirement unmet.  The AS returns [`actor_unauthorized`](#identifying-the-actor).
 
 The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is absent, the `subject_token`'s `iss` takes its place.  If both are absent, there is no canonical identifier.  For a present but invalid `may_act.iss` (not a StringOrURI), the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
 
