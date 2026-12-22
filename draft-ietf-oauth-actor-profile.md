@@ -1145,25 +1145,19 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 draft-ietf-oauth-actor-profile-01
 
-* Limited the profile to delegated access where required or selected.  Left multi-target Token Exchange to the underlying specifications.
-* Removed the Transaction Token and Transaction Token Service rules, workload credentials, `sub_profile`, `entity_profiles_supported`, and deployment and capability-signaling guidance.
-* Defined one issuance procedure, required validation rules for each accepted carrier token type, and preserved credential restrictions across roles.
-* Rejected actors that identify the subject and required client-based actor identifiers to be stable, unique across tenants and valid as `act.sub`.
-* Limited binding to established actor keys and required binding when requested and established, subject to continuation rules.
-* Preserved the recorded chain on refresh and retained sender constraints when the grant records an actor key and the AS cannot identify the client as the actor.
-* Defined continuation, rebind and scope ceilings by input type.  The default ceiling for refresh token inputs is the grant's authorized scope.
-* Limited new actor sources in Token Exchange to `actor_token` and companion-defined sources.  `may_act` can only authorize an independently established actor.
-* Limited rebind without proof of a JWT access token's binding to its audience resource servers and clients authorized to exchange for them.
-* Limited authority to what the inputs permit and the outermost actor may exercise for the subject.  Required authorized mappings across permission vocabularies.
-* Allowed JWT assertion grants as `actor_token` when `sub` identifies the presenter.  Applied grant use limits across roles, counting successful issuance by default.
-* Rejected self-issued delegated assertions, separated issuer trust from local authorization, and required redeemer checks for unbound delegated assertions and proof for bound ones.
-* Left grant claims and reuse to grant profiles and key-bound grant processing to binding specifications.  Made ID-JAG informative and replaced the normative JWT-DPoP grant reference with an informative JWT Grant PoP reference.
-* Required an extension for omitting prior actors at issuance and positive evidence for completeness.  Left total depth and prior-hop revocation coverage to policy.
-* Required the RS to authorize both subject and outermost actor.  Preserved ordinary scope and subject denials, allowed concealment of actor denials, and left inactive introspection responses to {{RFC7662}}.
-* Defined actor errors and narrowed error precedence to client authentication, input validation and delegation denials.  Left grant and proof errors to their specifications.
-* Replaced `actor_profile_required` and `actor_profile_token_exchange` with `actor_profiles_required` and `actor_profiles_supported`.  Registered `urn:ietf:params:oauth:actor-profile:base`, removed separate grant-profile signaling and allowed equivalent introspection for opaque tokens.
-* Defined shared extension rules and required a propagation rule to copy unrecognized claims.
-* Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
+* Limited the profile to delegated access where required or selected.  Removed Transaction Token and workload credential rules, `sub_profile` and deployment guidance.
+* Defined one issuance procedure with validation rules for each accepted carrier token type, and shared rules for extensions.
+* Rejected actors that identify the subject and required client-based actor identifiers to be stable and unique across tenants.
+* Limited new actors in Token Exchange to `actor_token`, now including JWT assertion grants, and companion-defined sources.  `may_act` can only authorize an established actor.
+* Defined continuation, rebind and scope ceilings by input type, and restricted who can rebind a JWT access token without proof of its binding.
+* Limited issued authority to what the inputs permit and the outermost actor may exercise for the subject.
+* Limited binding to established actor keys and required it when requested, subject to continuation rules.  Preserved the recorded chain on refresh, with proof of any recorded actor key unless the client is that actor.
+* Rejected self-issued delegated assertions and required redeemer checks for unbound delegated assertions and proof for bound ones.
+* Left grant claims, reuse and key binding to grant and binding specifications.  Made ID-JAG informative and replaced the JWT-DPoP grant reference with JWT Grant PoP.
+* Required an extension for omitting prior actors and positive evidence for completeness.  Left total depth and prior-hop revocation to policy.
+* Required the RS to authorize both the subject and the outermost actor, allowed it to conceal actor denials, and simplified error precedence.
+* Replaced `actor_profile_required` and `actor_profile_token_exchange` with `actor_profiles_required` and `actor_profiles_supported`, and registered a profile URI.
+* Reorganized and condensed the draft, revised the examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
 
