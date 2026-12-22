@@ -313,11 +313,10 @@ A pair derived from `client_id` MUST identify one actor across all tenants the A
 *  Client identifiers are unique only within a tenant.  The namespace is then that tenant's.
 *  Using the AS issuer identifier could collide with another entity's (`iss`, `sub`) in a token the AS issues.
 
-Even if [continuation](#presenter-transitions) is possible, the AS MUST reject the request with `actor_unauthorized` when all three conditions hold.
+When the request presents no invalid [actor credential](#actor-tokens), the AS MUST reject the request with `actor_unauthorized` in either of the following cases.
 
-*  The request requires the client as actor or, in Token Exchange, local policy requires the client to become a new actor.
-*  Any [actor credential](#actor-tokens) that the request presents is valid.
-*  No source above establishes the client as that actor, or the AS cannot derive the client's pair because it lacks a required client-namespace identifier or the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
+*  The request requires the client as actor, and the AS lacks a required client-namespace identifier or the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
+*  In Token Exchange, local policy requires the client to become a new actor, and no source above establishes the client as that actor, even if [continuation](#presenter-transitions) is possible.
 
 A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
