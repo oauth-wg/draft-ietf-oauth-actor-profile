@@ -215,17 +215,19 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 
 ## Delegation Chains {#delegation-chains}
 
-Chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each token carries one linear chain.  Concurrent delegations use separate tokens.  The inbound chain is the input's entire `act` structure.  In a complete chain, the innermost actor is the first actor authorized for the subject.
+Chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each token carries one linear chain.  Concurrent delegations use separate tokens.  The inbound chain is the input's entire `act` structure.
 
-Depth counts one hop per actor object.  Visible hops are the actors delivered after omission or [introspection filtering](#token-introspection).  A party knows of an omission if it removed a prior actor or learned of the omission from trusted information, including a recognized signal or `chain_complete: false`.
+Depth counts one hop per actor object.  Visible hops are the actors delivered after omission or [introspection filtering](#token-introspection).
 
-A recipient MUST NOT treat a chain as complete unless a trusted positive assertion, profile or trust agreement establishes completeness for the chain as delivered, including any filtering.  A known omission overrides a general guarantee.  Neither chain shape nor silence establishes completeness.
-
-Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit or failing any local requirement for established completeness (a complete-chain requirement).  [Recorded refresh chains](#refresh-token-grant) have separate recheck rules.
+Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit or failing any local requirement for [established completeness](#omitting-prior-actors) (a complete-chain requirement).  [Recorded refresh chains](#refresh-token-grant) have separate recheck rules.
 
 On paths configured to extend inherited chains, an issuer's depth limit MUST be at least two visible hops, so that it can add an actor to a one-hop chain.  On paths that accept nested chains, a recipient's depth limit MUST be at least two visible hops.  On other paths, the depth limit can be as low as one visible hop.
 
 ## Omitting Prior Actors {#omitting-prior-actors}
+
+A party knows of an omission if it removed a prior actor or learned of the omission from trusted information, including a recognized signal or `chain_complete: false`.
+
+In a complete chain, the innermost actor is the first actor authorized for the subject.  A recipient MUST NOT treat a chain as complete unless a trusted positive assertion, profile or trust agreement establishes completeness for the chain as delivered, including any filtering.  A known omission overrides a general guarantee.  Neither chain shape nor silence establishes completeness.
 
 Issuers preserve the full chain by default and always preserve the recorded chain on [refresh](#refresh-token-grant).  The rules below apply to other issuance, including exchange of a refresh token.
 
@@ -692,7 +694,7 @@ The AS MUST return the issued chain but MAY [filter prior actors](#omitting-prio
 
 The following rules govern the `chain_complete` boolean.
 
-*  For any [known omission](#delegation-chains), including filtering, the AS MUST return `"chain_complete": false`.  If the AS knows the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.
+*  For any [known omission](#omitting-prior-actors), including filtering, the AS MUST return `"chain_complete": false`.  If the AS knows the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.
 *  The AS MAY return `"chain_complete": true` only if it has established that the issued chain is complete and it returns that chain in full.
 *  In all other cases, the AS MUST omit `chain_complete`.
 
@@ -769,7 +771,7 @@ Extensions MUST specify propagation and handling of absent top-level claims and,
 
 Implementations MUST ignore unknown claims, metadata and introspection members unless applicable policy or specification defines them.
 
-An RS that implements only this profile applies {{validating-a-delegated-request}} to delegated requests.  It ignores unrecognized claims under the rules above and determines chain completeness as specified in {{delegation-chains}}.
+An RS that implements only this profile applies {{validating-a-delegated-request}} to delegated requests.  It ignores unrecognized claims under the rules above and determines chain completeness as specified in {{omitting-prior-actors}}.
 
 # Security Considerations
 
@@ -1023,7 +1025,7 @@ The input scope `booking:create` sets the [scope ceiling](#subject-tokens).  The
 
 In the booking tool's [actor pair](#identifying-the-actor), `act.iss` identifies the travel provider AS and `act.sub` is the tool's `client_id`.  The inventory service authorizes Alice and the booking tool.  The nested `act` object identifies the assistant as a [prior actor](#validating-an-inbound-chain) for informational purposes only.
 
-Suppose the enterprise AS guarantees that the assistant was the first actor and the travel provider AS guarantees it preserved the full chain.  If the inventory service trusts both guarantees for this token, it can treat the chain as [complete](#delegation-chains).
+Suppose the enterprise AS guarantees that the assistant was the first actor and the travel provider AS guarantees it preserved the full chain.  If the inventory service trusts both guarantees for this token, it can treat the chain as [complete](#omitting-prior-actors).
 
 Without such evidence, the two visible actors leave earlier history unknown.  A service requiring complete history then rejects the token with `invalid_token`.
 
