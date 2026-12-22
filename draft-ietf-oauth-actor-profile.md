@@ -487,7 +487,7 @@ The AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}
 
 The AS MUST NOT accept a refresh token from another issuer as `subject_token` or any refresh token as `actor_token`.
 
-The AS MUST validate the token and recover the subject, authorized scope and any recorded chain from trusted grant state.  This state can be stored in the token if the AS protects the state's integrity.  The [recorded chain](#refresh-token-grant) is the inbound chain for [issuance](#issuing-a-delegated-token).  Under this profile, exchanging a refresh token requires a new actor.  The refresh token's client can instead carry the recorded chain forward with the [`refresh_token` grant](#refresh-token-grant).
+The AS MUST validate the token and recover the subject, authorized scope and any recorded chain from trusted grant state.  This state can be stored in the token if the AS protects the state's integrity.  The recorded chain is the inbound chain for [issuance](#issuing-a-delegated-token).  Under this profile, exchanging a refresh token requires a new actor.  The refresh token's client can instead carry the recorded chain forward with the [`refresh_token` grant](#refresh-token-grant).
 
 The AS MUST reject the request with `invalid_request` unless the AS's rules for the refresh token's client binding, sender constraint, rotation and cross-client presentation permit this use by the requester.
 
