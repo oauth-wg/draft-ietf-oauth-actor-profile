@@ -221,7 +221,7 @@ Depth counts one hop per actor object.  Visible hops are the actors delivered af
 
 A recipient MUST NOT treat a chain as complete unless a trusted positive assertion, profile or trust agreement establishes completeness for the chain as delivered, including any filtering.  A known omission overrides a general guarantee.  Neither chain shape nor silence establishes completeness.
 
-Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit or failing any local requirement for established completeness (a complete-chain requirement).  [Recorded refresh chains](#validating-an-inbound-chain) have separate recheck rules.
+Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit or failing any local requirement for established completeness (a complete-chain requirement).  [Recorded refresh chains](#refresh-token-grant) have separate recheck rules.
 
 On paths configured to extend inherited chains, an issuer's depth limit MUST be at least two visible hops, so that it can add an actor to a one-hop chain.  On paths that accept nested chains, a recipient's depth limit MUST be at least two visible hops.  On other paths, the depth limit can be as low as one visible hop.
 
@@ -279,9 +279,7 @@ The AS MUST validate the carrier under those rules before reading actor claims. 
 *  The chain fails the AS's [depth limit](#delegation-chains) or a complete-chain requirement that the AS applies.
 {: spacing="compact"}
 
-Validating the AS's own refresh token also validates its recorded chain.  Any complete-chain requirement still applies.  Local policy determines whether to recheck trust in the issuer that asserted the recorded outermost pair and whether to apply the current depth limit.  The AS repeats no other checks above.
-
-A failed recheck makes the refresh token unusable ({{token-endpoint-errors-by-operation}}).  Temporary inability to recheck is a server error ({{token-endpoint-errors}}).
+For the recorded chain of the AS's own refresh token, {{refresh-token-grant}} specifies the checks instead.
 
 Nested `act` objects identify prior actors for informational purposes only ({{Section 4.1 of RFC8693}}).  The AS MAY rely on the validated carrier and issuer trust instead of validating each hop.  It MUST NOT infer independent authentication of prior actors from nested `act` objects.  Neither the AS nor the RS uses nested `act` objects for access control, including scope.  Depth and local repetition limits still apply.
 
@@ -485,7 +483,7 @@ The AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}
 
 The AS MUST NOT accept a refresh token from another issuer as `subject_token` or any refresh token as `actor_token`.
 
-The AS MUST validate the token and recover the subject, authorized scope and any recorded chain from trusted grant state.  This state can be stored in the token if the AS protects the state's integrity.  The recorded chain is the inbound chain for [issuance](#issuing-a-delegated-token).  Under this profile, exchanging a refresh token requires a new actor.  The refresh token's client can instead carry the recorded chain forward with the [`refresh_token` grant](#refresh-token-grant).
+The AS MUST validate the token and recover the subject, authorized scope and any recorded chain from trusted grant state.  This state can be stored in the token if the AS protects the state's integrity.  The [recorded chain](#refresh-token-grant) is the inbound chain for [issuance](#issuing-a-delegated-token).  Under this profile, exchanging a refresh token requires a new actor.  The refresh token's client can instead carry the recorded chain forward with the [`refresh_token` grant](#refresh-token-grant).
 
 The AS MUST reject the request with `invalid_request` unless the AS's rules for the refresh token's client binding, sender constraint, rotation and cross-client presentation permit this use by the requester.
 
@@ -609,7 +607,11 @@ A DPoP proof first presented at code redemption cannot by itself establish the a
 
 ## Refresh Token Grant {#refresh-token-grant}
 
-On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the [recorded chain](#validating-an-inbound-chain) and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  The recorded chain persists after the token carrying it expires.
+Validating the AS's own refresh token also validates its [recorded chain](#token-contents), including when the token is a [`subject_token`](#refresh-token).  Any complete-chain requirement still applies.  Local policy determines whether to recheck trust in the issuer that asserted the recorded outermost pair and whether to apply the current depth limit.  When validating the recorded chain, the AS repeats no other checks in {{validating-an-inbound-chain}}.
+
+A failed recheck makes the refresh token unusable ({{token-endpoint-errors-by-operation}}).  Temporary inability to recheck is a server error ({{token-endpoint-errors}}).
+
+On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  The recorded chain persists after the token carrying it expires.
 
 For the refreshed token, the AS checks that the outermost actor does not [identify the subject](#actor-identity) and applies the [Delegation Check](#delegation-check).  For errors, see [refresh denials](#refresh-denials).
 
