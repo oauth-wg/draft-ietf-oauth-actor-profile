@@ -453,9 +453,9 @@ Table of Contents
    input-validation failure (Table 5) unless it implements this
    document's or a companion profile's validation rules for that type.
 
-   After validating the carrier under those rules, the AS MUST reject
-   the input as an input-validation failure if any of the following
-   holds.
+   The AS MUST validate the carrier under those rules before reading
+   actor claims.  It MUST then reject the input as an input-validation
+   failure if any of the following holds.
 
    *  A visible actor object (Section 3.1) fails structural validation.
    *  Local policy does not trust the carrier issuer to assert the
@@ -541,19 +541,17 @@ Table of Contents
    *  Using the AS issuer identifier could collide with another entity's
       (iss, sub) in a token the AS issues.
 
-   Even if continuation (Section 5.1) is possible, the AS MUST reject
-   the request with actor_unauthorized when all three conditions hold.
+   When the request presents no invalid actor credential (Section 5.3),
+   the AS MUST reject the request with actor_unauthorized in either of
+   the following cases.
 
-   *  The request requires the client as actor or, in Token Exchange,
-      local policy requires the client to become a new actor.
+   *  The request requires the client as actor, and the AS lacks a
+      required client-namespace identifier or the client's client_id is
+      not a valid StringOrURI (Section 2 of [RFC7519]).
 
-   *  Any actor credential (Section 5.3) that the request presents is
-      valid.
-
-   *  No source above establishes the client as that actor, or the AS
-      cannot derive the client's pair because it lacks a required
-      client-namespace identifier or the client's client_id is not a
-      valid StringOrURI (Section 2 of [RFC7519]).
+   *  In Token Exchange, local policy requires the client to become a
+      new actor, and no source above establishes the client as that
+      actor, even if continuation (Section 5.1) is possible.
 
    A pair derived from a client's client_id identifies that client under
    Identifier Reconciliation (Section 3.3).
@@ -915,10 +913,10 @@ Table of Contents
    The AS MUST validate the token and recover the subject, authorized
    scope and any recorded chain from trusted grant state.  This state
    can be stored in the token if the AS protects the state's integrity.
-   The recorded chain (Section 7.2) is the inbound chain for issuance
-   (Section 4).  Under this profile, exchanging a refresh token requires
-   a new actor.  The refresh token's client can instead carry the
-   recorded chain forward with the refresh_token grant (Section 7.2).
+   The recorded chain is the inbound chain for issuance (Section 4).
+   Under this profile, exchanging a refresh token requires a new actor.
+   The refresh token's client can instead carry the recorded chain
+   forward with the refresh_token grant (Section 7.2).
 
    The AS MUST reject the request with invalid_request unless the AS's
    rules for the refresh token's client binding, sender constraint,
@@ -1484,7 +1482,7 @@ Table of Contents
 
    An attacker who injects or forges act can impersonate an actor and
    exercise a subject's authority.  Recipients therefore validate the
-   token and trust its issuer before reading actor claims (Section 4,
+   token and trust its issuer before reading actor claims (Section 4.1,
    Section 8.1).
 
    Granting foreign actors local rights without explicit trust extends
