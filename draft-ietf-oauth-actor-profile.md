@@ -223,7 +223,7 @@ Implementations MUST enforce a local limit on visible hops (the depth limit), ev
 
 On paths configured to extend inherited chains, an issuer's depth limit MUST be at least two visible hops, so that it can add an actor to a one-hop chain.  On paths that accept nested chains, a recipient's depth limit MUST be at least two visible hops.  On other paths, the depth limit can be as low as one visible hop.
 
-## Omitting Prior Actors {#omitting-prior-actors}
+## Omission and Completeness {#omitting-prior-actors}
 
 A party knows of an omission if it removed a prior actor or learned of the omission from trusted information, including a recognized signal or `chain_complete: false`.
 
@@ -348,7 +348,7 @@ The AS MUST issue the inbound chain as `act` when it carries the chain forward o
 
 The actor chain records changes to the outermost actor pair.  A companion profile can record delegation events separately, even when the chain stays unchanged.
 
-The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omitting-prior-actors) permits.  Unchanged means equality of parsed JSON values, including all nested actors and extension members.  Member order and whitespace can differ.
+The AS MUST carry every inherited actor object and member unchanged, except as [Omission and Completeness](#omitting-prior-actors) permits.  Unchanged means equality of parsed JSON values, including all nested actors and extension members.  Member order and whitespace can differ.
 
 For a new actor, the AS MUST NOT issue a token whose (`iss`, `sub`) equals the actor's pair.  The AS returns `actor_unauthorized` unless [input subject matching](#identifying-the-actor) already caused rejection.
 
