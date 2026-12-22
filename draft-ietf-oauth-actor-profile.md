@@ -273,7 +273,7 @@ The AS MUST validate inputs before relying on their claims and MUST finish all c
 
 An input carrying `act` is a carrier token.  For a `subject_token` or JWT assertion grant carrying `act`, the AS MUST reject the input as an [input-validation failure](#token-endpoint-errors-by-operation) unless it implements this document's or a companion profile's validation rules for that type.
 
-The AS MUST validate the carrier under those rules before reading actor claims.  It MUST then reject the input as an input-validation failure if any of the following holds.
+After validating the carrier under those rules, the AS MUST reject the input as an input-validation failure if any of the following holds.
 
 *  A visible [actor object](#actor-object) fails structural validation.
 *  Local policy does not trust the carrier issuer to assert the outermost pair.
@@ -321,7 +321,10 @@ Even if [continuation](#presenter-transitions) is possible, the AS MUST reject t
 
 A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
-The AS MUST reject the request as an input-validation failure if the new actor's pair equals the input subject's (`iss`, `sub`) in a namespace where that pair is unique, or [reconciliation](#identifier-reconciliation) otherwise identifies the actor as that subject.
+The AS MUST reject the request as an input-validation failure if either condition holds.
+
+*  The new actor's pair equals the input subject's (`iss`, `sub`) in a namespace where that pair is unique.
+*  [Reconciliation](#identifier-reconciliation) otherwise identifies the new actor as that subject.
 
 ## Delegation Check {#delegation-check}
 
@@ -470,7 +473,10 @@ If a [rebind](#presenter-transitions) supersedes a sender constraint without pro
 *  The requester is the RS named by that audience.
 *  The requester is authorized to exchange this issuer's tokens for the RS named by that audience.
 
-For every JWT access token `subject_token`, the AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no `aud` value identifies an audience that local policy allows this requester to use for `subject_token` inputs from this issuer.
+For every JWT access token `subject_token`, the AS MUST reject the request with `invalid_request` if either condition holds.
+
+*  The token lacks `sub`.
+*  No `aud` value identifies an audience that local policy allows this requester to use for `subject_token` inputs from this issuer.
 
 ### ID Token {#id-token}
 
@@ -777,7 +783,7 @@ An RS that implements only this profile applies {{validating-a-delegated-request
 
 ## Forged and Untrusted Actor Claims {#forged-and-untrusted-actor-claims}
 
-An attacker who injects or forges `act` can impersonate an actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims ({{validating-an-inbound-chain}}, {{validating-a-delegated-request}}).
+An attacker who injects or forges `act` can impersonate an actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims ({{issuing-a-delegated-token}}, {{validating-a-delegated-request}}).
 
 Granting foreign actors local rights without explicit trust extends the reach of a compromised issuer.  For example, a resource can trust a partner AS to assert actor identifiers in the partner's namespace while reserving its own namespace for local issuers.  A valid signature authenticates a self-issued assertion but does not prove that the subject delegated authority to the signer ({{delegation-in-the-assertion}}).
 
