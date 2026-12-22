@@ -434,7 +434,7 @@ The [input constraints](#delegated-pop-validation) for an exchange are each inpu
 
 A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
 
-For delegated exchange, the AS MUST apply exactly one of the following transitions [permitted for the input type](#subject-tokens).  It MUST reject the request with `invalid_request` if none applies.  Continuation requires that no new actor was established.  {{identifying-the-actor}} specifies when the AS rejects a request because the client must become the actor.
+{{identifying-the-actor}} specifies when the AS rejects a request because the client must become the actor.  For delegated exchange, the AS MUST apply exactly one of the following transitions [permitted for the input type](#subject-tokens).  It MUST reject the request with `invalid_request` if none applies.  Continuation requires that no new actor was established.
 
 Bound continuation:
 : The `subject_token` is bound.  The AS MUST verify the requester's proof against that binding.  Bound output retains that binding.  The AS MAY remove it only if local policy and all applicable input, request and output rules permit removal.
