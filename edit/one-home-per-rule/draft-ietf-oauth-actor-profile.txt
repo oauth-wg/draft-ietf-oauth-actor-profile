@@ -465,7 +465,7 @@ Table of Contents
       chain requirement that the AS applies.
 
    For the recorded chain of the AS's own refresh token, Section 7.2
-   specifies the checks instead.
+   specifies the checks that replace this list.
 
    Nested act objects identify prior actors for informational purposes
    only (Section 4.1 of [RFC8693]).  The AS MAY rely on the validated
@@ -545,13 +545,13 @@ Table of Contents
    the AS MUST reject the request with actor_unauthorized in either of
    the following cases.
 
-   *  The request requires the client as actor, and the AS lacks a
-      required client-namespace identifier or the client's client_id is
-      not a valid StringOrURI (Section 2 of [RFC7519]).
+   *  The request requires the client as actor, and either the AS lacks
+      a required client-namespace identifier or the client's client_id
+      is not a valid StringOrURI (Section 2 of [RFC7519]).
 
    *  In Token Exchange, local policy requires the client to become a
-      new actor, and no source above establishes the client as that
-      actor, even if continuation (Section 5.1) is possible.
+      new actor, and no source of a new actor establishes the client as
+      that actor, even if continuation (Section 5.1) is possible.
 
    A pair derived from a client's client_id identifies that client under
    Identifier Reconciliation (Section 3.3).
@@ -801,12 +801,12 @@ Table of Contents
    A Token Exchange is delegated when it establishes a new actor or
    carries an inbound chain.
 
-   For delegated exchange, the AS MUST apply exactly one of the
-   following transitions permitted for the input type (Section 5.2).  It
-   MUST reject the request with invalid_request if none applies.
-   Continuation requires that no new actor was established.  Section 4.2
-   specifies when the AS rejects a request because the client must
-   become the actor.
+   Section 4.2 specifies when the AS rejects a request because the
+   client must become the actor.  For delegated exchange, the AS MUST
+   apply exactly one of the following transitions permitted for the
+   input type (Section 5.2).  It MUST reject the request with
+   invalid_request if none applies.  Continuation requires that no new
+   actor was established.
 
    Bound continuation:  The subject_token is bound.  The AS MUST verify
       the requester's proof against that binding.  Bound output retains
@@ -1155,8 +1155,8 @@ Table of Contents
    (Section 5.2.4).  Any complete-chain requirement still applies.
    Local policy determines whether to recheck trust in the issuer that
    asserted the recorded outermost pair and whether to apply the current
-   depth limit.  When validating the recorded chain, the AS repeats no
-   other checks in Section 4.1.
+   depth limit.  When validating the recorded chain, the AS repeats none
+   of the other checks listed in Section 4.1.
 
    A failed recheck makes the refresh token unusable (Table 5).
    Temporary inability to recheck is a server error (Section 9).
