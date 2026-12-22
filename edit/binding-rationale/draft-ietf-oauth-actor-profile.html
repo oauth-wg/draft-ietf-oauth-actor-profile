@@ -2027,7 +2027,7 @@ act-object = {
             </tr>
           </tbody>
         </table>
-<p id="section-5.2-3">An access token's binding constrains presentation to the resource server, whereas an assertion grant's binding constrains who can obtain tokens from the AS, including through Token Exchange.  A resource server that receives a bound access token might need to exchange it without holding the presenter's key.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-3">A JWT access token's binding constrains presentation to the resource server, whereas a JWT assertion grant's binding constrains who can obtain tokens from the AS, including through Token Exchange.  A resource server that receives a bound JWT access token might need to exchange it without holding the presenter's key.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
 <p id="section-5.2-4">For authority expressed through scope, the AS <span class="bcp14">MUST</span> apply the ceiling in the table.  It <span class="bcp14">MUST</span> reject the exchange with <code>invalid_scope</code> if no scope remains before actor restrictions or if it cannot establish <span><a href="#delegation-check" class="internal xref">coverage</a> (<a href="#delegation-check" class="auto internal xref">Section 4.3</a>)</span> for the scope it would issue.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
 <p id="section-5.2-5">Where an applicable specification defines another authority mechanism, its rules govern permissions expressed through that mechanism.  The Delegation Check applies to all permissions.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
 <div id="jwt-assertion-grant">
