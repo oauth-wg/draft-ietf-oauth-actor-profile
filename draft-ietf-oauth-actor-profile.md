@@ -457,6 +457,8 @@ The AS MUST establish the subject and any applicable chain and binding from the 
 | [Refresh token](#refresh-token) | Prohibited | Requires proof of any binding | Authorized grant scope unless a specification determines authority for the target |
 {: title="Subject Token Rules by Type"}
 
+A JWT access token's binding constrains presentation to the resource server, whereas a JWT assertion grant's binding constrains who can obtain tokens from the AS, including through Token Exchange.  A resource server that receives a bound JWT access token might need to exchange it without holding the presenter's key.
+
 For authority expressed through scope, the AS MUST apply the ceiling in the table.  It MUST reject the exchange with `invalid_scope` if no scope remains before actor restrictions or if it cannot establish [coverage](#delegation-check) for the scope it would issue.
 
 Where an applicable specification defines another authority mechanism, its rules govern permissions expressed through that mechanism.  The Delegation Check applies to all permissions.
