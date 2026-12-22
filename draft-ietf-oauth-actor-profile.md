@@ -281,7 +281,7 @@ The AS MUST validate the carrier under those rules before reading actor claims. 
 *  The chain fails the AS's [depth limit](#delegation-chains) or a complete-chain requirement that the AS applies.
 {: spacing="compact"}
 
-For the recorded chain of the AS's own refresh token, {{refresh-token-grant}} specifies the checks instead.
+For the recorded chain of the AS's own refresh token, {{refresh-token-grant}} specifies the checks that replace this list.
 
 Nested `act` objects identify prior actors for informational purposes only ({{Section 4.1 of RFC8693}}).  The AS MAY rely on the validated carrier and issuer trust instead of validating each hop.  It MUST NOT infer independent authentication of prior actors from nested `act` objects.  Neither the AS nor the RS uses nested `act` objects for access control, including scope.  Depth and local repetition limits still apply.
 
@@ -611,7 +611,7 @@ A DPoP proof first presented at code redemption cannot by itself establish the a
 
 ## Refresh Token Grant {#refresh-token-grant}
 
-Validating the AS's own refresh token also validates its [recorded chain](#token-contents), including when the token is a [`subject_token`](#refresh-token).  Any complete-chain requirement still applies.  Local policy determines whether to recheck trust in the issuer that asserted the recorded outermost pair and whether to apply the current depth limit.  When validating the recorded chain, the AS repeats no other checks in {{validating-an-inbound-chain}}.
+Validating the AS's own refresh token also validates its [recorded chain](#token-contents), including when the token is a [`subject_token`](#refresh-token).  Any complete-chain requirement still applies.  Local policy determines whether to recheck trust in the issuer that asserted the recorded outermost pair and whether to apply the current depth limit.  When validating the recorded chain, the AS repeats none of the other checks listed in {{validating-an-inbound-chain}}.
 
 A failed recheck makes the refresh token unusable ({{token-endpoint-errors-by-operation}}).  Temporary inability to recheck is a server error ({{token-endpoint-errors}}).
 
