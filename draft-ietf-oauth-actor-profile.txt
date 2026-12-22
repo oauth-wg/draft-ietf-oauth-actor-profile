@@ -857,6 +857,12 @@ Table of Contents
 
                     Table 4: Subject Token Rules by Type
 
+   A JWT access token's binding constrains presentation to the resource
+   server, whereas a JWT assertion grant's binding constrains who can
+   obtain tokens from the AS, including through Token Exchange.  A
+   resource server that receives a bound JWT access token might need to
+   exchange it without holding the presenter's key.
+
    For authority expressed through scope, the AS MUST apply the ceiling
    in the table.  It MUST reject the exchange with invalid_scope if no
    scope remains before actor restrictions or if it cannot establish
