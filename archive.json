@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-22T00:01:51.988569+00:00",
+  "timestamp": "2026-12-24T00:01:54.903127+00:00",
   "repo": "oauth-wg/draft-ietf-oauth-actor-profile",
   "labels": [
     {
@@ -4598,6 +4598,88 @@
       "mergeCommit": {
         "oid": "062153ad35efed83806f6195e55d61adca685428"
       },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 157,
+      "id": "PR_kwDOR1X6Tc8AAAABY8z86g",
+      "title": "Give split rules one home and remove repeat links",
+      "url": "https://github.com/oauth-wg/draft-ietf-oauth-actor-profile/pull/157",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Rules that were split across sections now have one home, and repeat links are gone. The draft's sentences are already shorter on average than those in RFC 8693, RFC 9449 and RFC 9068, but it has far more links to its own sections. This PR reduces how often a reader has to look elsewhere. It does not make the draft shorter (+40 words).\n\nOne commit per item, followed by six small review fixes to items 1, 2 and 6:\n\n1. **Recorded chain checks.** The checks on the AS's own refresh tokens move from Validating an Inbound Chain, where they were an exception, to Refresh Token Grant. Recording stays in Token Contents, because it applies to every grant that issues a refresh token.\n2. **Client must become the actor.** Identifying the Actor and Presenter Transitions each stated part of this `actor_unauthorized` rule. Both now sit under one MUST in Identifying the Actor, as two separate cases, with a pointer from Presenter Transitions. The local policy case stays limited to Token Exchange, so neither refresh nor assertion redemption is rejected for lacking a new actor.\n3. **Completeness.** The definitions of a complete chain and a known omission, and the recipient completeness rule, move unchanged from Delegation Chains to the section on omission. Delegation Chains keeps structure and depth.\n4. **Heading.** That section is retitled from Omitting Prior Actors to Omission and Completeness. The anchor `omitting-prior-actors` is unchanged.\n5. **Input constraints.** Presenter Binding already requires the AS to enforce input constraints, subject to authorized rebind. Token Exchange now says what those constraints are for an exchange instead of repeating the requirement.\n6. **Long rejections.** The actor-equals-subject and JWT access token `sub`/`aud` rejections become lists.\n7. **Links.** Links to a target already linked in the same section are dropped, along with one side of a circular pair for \"tenant namespace\". Identifier Reconciliation links are unchanged.\n\n## Normative effect\n\nNo behavior change is intended. BCP 14 keywords go from 147 to 145:\n\n| Item | Change | Reason |\n|---|---|---|\n| 2 | -1 MUST | Two rejections with the same error merged |\n| 5 | -1 MUST | Requirement already stated in Presenter Binding |\n\nItem 2 deserves the closest review, because it brings rules from two sections under one MUST.\n\n## Checks\n\n* Every commit builds, and `make lint` passes at the head.\n* No history bullet: \"Reorganized and condensed the draft\" already covers this.\n",
+      "createdAt": "2026-12-22T06:43:06Z",
+      "updatedAt": "2026-12-22T07:06:38Z",
+      "baseRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "baseRefName": "main",
+      "baseRefOid": "062153ad35efed83806f6195e55d61adca685428",
+      "headRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "headRefName": "edit/one-home-per-rule",
+      "headRefOid": "951b2fd18d10e249904aeaa36a3e3cb160dcdf71",
+      "closedAt": "2026-12-22T07:06:38Z",
+      "mergedAt": "2026-12-22T07:06:38Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "8722b167f014208c069c0eda826e5490a4033fdd"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 158,
+      "id": "PR_kwDOR1X6Tc8AAAABY9RjHg",
+      "title": "Subject Tokens: Explain why rebind differs for access tokens and assertion grants",
+      "url": "https://github.com/oauth-wg/draft-ietf-oauth-actor-profile/pull/158",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "The Subject Token Rules table lets a rebind supersede an access token's binding but allows an assertion grant to be rebound only if it is unbound. The draft did not say why. This adds two sentences after the table:\n\n> A JWT access token's binding constrains presentation to the resource server, whereas a JWT assertion grant's binding constrains who can obtain tokens from the AS, including through Token Exchange. A resource server that receives a bound JWT access token might need to exchange it without holding the presenter's key.\n\nThe booking tool in the cross-domain example is this case.\n\n## Normative effect\n\nNone. BCP 14 keywords stay at 145. The checks that limit rebind without the original key (JWT Access Token) and the proof required for bound continuation (Presenter Transitions) are unchanged.\n\n## Checks\n\n* `make` and `make lint` pass.\n* No history bullet: this explains an existing rule.\n",
+      "createdAt": "2026-12-22T07:13:24Z",
+      "updatedAt": "2026-12-22T19:20:50Z",
+      "baseRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "baseRefName": "main",
+      "baseRefOid": "8722b167f014208c069c0eda826e5490a4033fdd",
+      "headRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "headRefName": "edit/binding-rationale",
+      "headRefOid": "e0b508fa5afe5ed31fc6c7c0e34d945bd0750e0d",
+      "closedAt": "2026-12-22T19:20:50Z",
+      "mergedAt": "2026-12-22T19:20:50Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "ed2e2f60019cf092100a4f953d3035ffa34dada9"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 159,
+      "id": "PR_kwDOR1X6Tc8AAAABZLTN8w",
+      "title": "Condense the -01 history",
+      "url": "https://github.com/oauth-wg/draft-ietf-oauth-actor-profile/pull/159",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "The -01 entry in Document History goes from 19 bullets (427 words) to 13 (280 words), with one topic per bullet. The body of the draft is unchanged.\n\nThese details are no longer listed in the history. The draft text itself still reflects them:\n\n* **Removals:** multi-target Token Exchange, `entity_profiles_supported`, and capability and grant-profile signaling.\n* **Issuance and authority:** credential restrictions across roles, mappings between permission vocabularies, and the rule for copying unrecognized claims.\n* **Grants:** the default refresh scope ceiling and counting only successful issuance as a use.\n* **Resource server and errors:** which specifications own inactive introspection and grant or proof errors, and introspection for opaque tokens.\n\n## Checks\n\n* Everything before Document History is identical to `main`.\n* `make` and `make lint` pass.\n",
+      "createdAt": "2026-12-22T19:23:06Z",
+      "updatedAt": "2026-12-22T19:23:06Z",
+      "baseRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "baseRefName": "main",
+      "baseRefOid": "ed2e2f60019cf092100a4f953d3035ffa34dada9",
+      "headRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "headRefName": "edit/condense-01-history",
+      "headRefOid": "c8f89664f0becbd6bcfcf92bc74fe973b4f128f0",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
       "reviews": []
     }
