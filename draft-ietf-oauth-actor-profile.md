@@ -315,15 +315,17 @@ The AS MUST NOT infer delegation or designate the client as actor solely from di
 
 The AS MUST derive a new actor's (`act.iss`, `act.sub`) as follows.
 
-*  For a client established by JWT client assertion or delegation basis, the pair is the registering AS's issuer identifier and the client's `client_id`, subject to the namespace rules below.
+*  For a client established by JWT client assertion or delegation basis, the pair is the registering AS's issuer identifier and the client's `client_id`, subject to the namespace rules below, unless the AS represents a CIMD client directly as described below.
 *  For a JWT access token or JWT assertion grant, the pair is its `iss` and `sub`, subject to tenant scoping.
 *  For a companion-defined source, the companion profile specifies the pair.
 
-For a client identified using a Client ID Metadata Document ({{CIMD}}), the AS that accepts the client identifier and validates the client metadata is considered the registering AS for the purposes of deriving the actor identifier.  The namespace rules below still apply.  This treatment does not establish a delegation basis by itself.
+For a client identified using a Client ID Metadata Document ({{CIMD}}), the AS MUST have accepted the client identifier and validated the client metadata in accordance with {{CIMD}} and local policy.  Prior client registration is not required.  When the AS represents the client directly, both `act.iss` and `act.sub` are the Client Identifier URL.  When the AS establishes a locally assigned actor identity for that client, the AS takes the role of the registering AS for the client-namespace rules above and below.
+
+Recipients can trust multiple issuers to assert identities in a common namespace.  Equality of the actor pair does not establish trust in the token issuer or establish the actor's authority for the subject.  Acceptance of client metadata does not establish a delegation basis by itself.  The [Delegation Check](#delegation-check) and [RS checks](#validating-a-delegated-request) still apply.
 
 When an actor credential's issuer scopes `sub` by tenant, `act.sub` retains the credential's `sub`.  In that case, the AS uses validated tenant context to select a stable `act.iss` for the issuer's tenant namespace, such as a tenant-specific issuer identifier that the issuer defines.
 
-A pair derived from `client_id` MUST identify one actor across all tenants the AS serves.  For a given `client_id`, the AS uses a stable client-namespace identifier as `act.iss` in either case below.
+A pair derived from `client_id` MUST identify one actor across all tenants the AS serves.  For a pair derived from `client_id` using an AS-assigned namespace, the AS uses a stable client-namespace identifier as `act.iss` in either case below.
 
 *  Client identifiers are unique only within a tenant.  The namespace is then that tenant's.
 *  Using the AS issuer identifier could collide with another entity's (`iss`, `sub`) in a token the AS issues.
@@ -529,13 +531,11 @@ A JWT `actor_token` is a client assertion if either condition holds.
 
 A client assertion establishes the client as actor.  The AS validates it under {{RFC7523}} and MUST verify all of the following.
 
-*  The assertion's `iss` identifies a client registered with the AS.
+*  The assertion's `iss` identifies a client registered with the AS or, for a client identified using {{CIMD}}, the client whose identifier and metadata the AS accepted and validated in accordance with {{CIMD}}.
 *  The assertion's `sub` equals that client's `client_id`.
-*  The client signed the assertion with its private key and the signature verifies under its registered public key.
+*  The client signed the assertion with its private key and the signature verifies under a public key established for that client.  For a client identified using {{CIMD}}, the key is established from the accepted client metadata in accordance with {{CIMD}}; otherwise it is the client's registered public key.
 *  Local policy permits that client's assertion as an actor credential.
 {: spacing="compact"}
-
-For a client identified using {{CIMD}}, instead of requiring prior client registration, the AS MUST verify that the assertion's `iss` identifies the client whose metadata it accepted and validated, and that the signature verifies under a public key established from that metadata in accordance with {{CIMD}}.  The remaining checks above and the [delegation check](#delegation-check) still apply.
 
 For one assertion serving as both `client_assertion` and `actor_token`, the AS MAY use the client authentication already performed to derive the actor.  The checks above still apply.  The AS MUST NOT reject the `actor_token` as a replay of the `client_assertion`.
 
