@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        30 December 2026
-Expires: 3 July 2027
+Intended status: Standards Track                        31 December 2026
+Expires: 4 July 2027
 
 
                    OAuth Actor Profile for Delegation
@@ -55,7 +55,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 3 July 2027.
+   This Internet-Draft will expire on 4 July 2027.
 
 Copyright Notice
 
@@ -322,16 +322,18 @@ Table of Contents
    context.  Two identifiers refer to the same entity if any of the
    following conditions holds.
 
-   *  A configured mapping establishes their equivalence.
+   *  A configured mapping, such as a registration that associates the
+      two, establishes their equivalence.
 
    *  The identifiers are equal and trusted context establishes that one
       authority assigned both in the same namespace, where they are
       unique.
 
    *  Both have the same Client Identifier URL ([CIMD]) as sub or
-      client_id, at least one also has it as iss, and each comes from an
-      issuer trusted to use that URL only for the client it identifies.
-      This check does not require retrieving the metadata document.
+      client_id, at least one also has it as iss or is a client that the
+      AS identifies through a Client ID Metadata Document, and each
+      token or assertion carrying it comes from an issuer trusted to use
+      that URL only for that client.
 
    String similarity and shared naming patterns satisfy none of these
    conditions.  If none holds, an implementation MUST treat the
@@ -518,42 +520,50 @@ Table of Contents
    solely from differing sub and client_id or the absence of actor
    credentials.
 
-   The AS MUST derive a new actor's (act.iss, act.sub) as follows.
+   The AS MUST derive a new actor's (act.iss, act.sub) by the first of
+   the following rules that applies.
 
-   *  For a client established by JWT client assertion or delegation
-      basis, the pair is the registering AS's issuer identifier and the
-      client's client_id, subject to the namespace rules below.
+   1.  For a client that the AS identifies through a Client ID Metadata
+       Document ([CIMD]), act.iss and act.sub are both the Client
+       Identifier URL.  If the AS instead represents that client in
+       tokens by its own identifier for it, for example after pre-
+       registration, act.sub is that identifier, not the URL, and
+       act.iss is the AS's issuer identifier, subject to the namespace
+       rules below.
 
-   *  For a client that the AS identifies through a Client ID Metadata
-      Document ([CIMD]), act.iss and act.sub are instead both the Client
-      Identifier URL.  This also applies when that URL is the sub of a
-      JWT access token or JWT assertion grant that establishes the
-      authenticated client as the actor.
+   2.  For any other client established by JWT client assertion or
+       delegation basis, the pair is the registering AS's issuer
+       identifier and the client's client_id, subject to the namespace
+       rules below.
 
-   *  For a JWT access token or JWT assertion grant, the pair is its iss
-      and sub, subject to tenant scoping.
+   3.  For a JWT access token or JWT assertion grant, the pair is its
+       iss and sub, subject to tenant scoping.
 
-   *  For a companion-defined source, the companion profile specifies
-      the pair.
+   4.  For a companion-defined source, the companion profile specifies
+       the pair.
 
-   A Client Identifier URL is globally unique, so different
-   authorization servers derive the same pair for the client.  The rule
-   depends on the AS associating a Client ID Metadata Document with the
-   client_id, not on the form of the client_id or on prior registration
-   (Sections 9.1 and 9.2 of [CIMD]).  An AS can instead assign such a
-   client a local actor identifier.  It then uses its own namespace as
-   act.iss and MUST NOT use the Client Identifier URL as act.sub.
+   An actor credential falls under the first rule only if it identifies
+   that client as specified in Section 5.3, using Identifier
+   Reconciliation (Section 3.3) for sub.  That client need not be the
+   one authenticated in the request.  The rule covers only a client with
+   which the AS already associates a metadata document, so the AS need
+   not fetch one to classify a credential.
 
-   When an actor credential's issuer scopes sub by tenant, act.sub
-   retains the credential's sub.  In that case, the AS uses validated
-   tenant context to select a stable act.iss for the issuer's tenant
-   namespace, such as a tenant-specific issuer identifier that the
-   issuer defines.
+   Authorization servers that identify the same client by its Client
+   Identifier URL derive the same pair.  What matters is that the AS
+   associates a metadata document with the client_id, not the form of
+   the client_id or prior registration (Sections 9.1 and 9.2 of [CIMD]).
 
-   A pair derived from client_id or a local actor identifier MUST
-   identify one actor across all tenants the AS serves.  For a given
-   client_id other than a Client Identifier URL, the AS uses a stable
-   client-namespace identifier as act.iss in either case below.
+   When the pair comes from an actor credential's iss and sub and the
+   issuer scopes sub by tenant, act.sub retains the credential's sub.
+   In that case, the AS uses validated tenant context to select a stable
+   act.iss for the issuer's tenant namespace, such as a tenant-specific
+   issuer identifier that the issuer defines.
+
+   A pair derived from client_id or the AS's own identifier for a client
+   MUST identify one actor across all tenants the AS serves.  Except for
+   a Client Identifier URL, the AS uses a stable client-namespace
+   identifier as act.iss for a given client in either case below.
 
    *  Client identifiers are unique only within a tenant.  The namespace
       is then that tenant's.
@@ -573,9 +583,9 @@ Table of Contents
       new actor, and no source of a new actor establishes the client as
       that actor, even if continuation (Section 5.1) is possible.
 
-   A pair derived from a client's client_id, or from a local actor
-   identifier assigned to it, identifies that client under Identifier
-   Reconciliation (Section 3.3).
+   A pair derived from a client's client_id or the AS's own identifier
+   for it identifies that client under Identifier Reconciliation
+   (Section 3.3).
 
    The AS MUST reject the request as an input-validation failure if
    either condition holds.
@@ -988,13 +998,12 @@ Table of Contents
    A client assertion establishes the client as actor.  The AS validates
    it under [RFC7523] and MUST verify all of the following.
 
-   *  The assertion's iss identifies a client that is registered with
-      the AS or that the AS identifies through a Client ID Metadata
-      Document.
+   *  The assertion's iss identifies a client registered with the AS or
+      identified through a Client ID Metadata Document.
    *  The assertion's sub equals that client's client_id.
    *  The client signed the assertion with its private key and the
-      signature verifies under a public key from its registration or
-      discovered from that document.
+      signature verifies under its registered public key or one from its
+      validated metadata document (Sections 4 and 5 of [CIMD]).
    *  Local policy permits that client's assertion as an actor
       credential.
 
@@ -1524,13 +1533,12 @@ Table of Contents
    signature authenticates a self-issued assertion but does not prove
    that the subject delegated authority to the signer (Section 6.2).
 
-   Different token issuers can assert the same actor pair, as with a
-   Client Identifier URL.  A recipient decides which issuers it trusts
-   to assert that pair.  An equal pair establishes neither that trust
-   nor the actor's authority for the subject (Section 4.3, Section 8.1).
-   Section 10.1 of [CIMD] recommends rejecting a Client Identifier URL
-   that equals the identifier of the AS or of a party it trusts.  That
-   check also protects act.iss namespaces.
+   Limiting each issuer to its own namespace does not constrain a Client
+   Identifier URL, which any trusted issuer can assert.  A recipient
+   that bases policy on the actor pair alone lets a compromised issuer
+   claim permissions intended for tokens from another issuer.  An equal
+   pair establishes neither trust in the token issuer nor the actor's
+   authority for the subject (Section 4.3, Section 8.1).
 
 12.2.  Confused Deputy and Authorization Bypass
 
@@ -1590,7 +1598,8 @@ Table of Contents
 
    A delegation chain can reveal user behavior, enterprise topology,
    software suppliers, and internal tool composition.  A stable actor
-   pair can let recipients correlate activity across audiences.
+   pair can let recipients correlate activity across audiences and
+   issuers.
 
    Issuers control disclosure through audience selection.  When creating
    an actor object, issuers SHOULD include only the optional information
@@ -1872,9 +1881,10 @@ A.1.  ID-JAG from the Enterprise AS
 
    As ID-JAG requires, client_id identifies the assistant's registration
    at the travel provider.  The actor pair (Section 4.2) identifies the
-   assistant by its enterprise registration.  Here act.iss identifies
-   the enterprise AS and act.sub carries the enterprise client
-   identifier from the assertion's sub.
+   assistant by its enterprise registration, which does not use a Client
+   ID Metadata Document.  Here act.iss identifies the enterprise AS and
+   act.sub carries the enterprise client identifier from the assertion's
+   sub.
 
 A.2.  Access Token for the Booking Tool
 
@@ -1997,8 +2007,8 @@ A.3.  Access Token for the Inventory Service
 Appendix B.  Service-to-Service Delegation Example
 
    A report worker acts for a billing job.  Both are workloads.  The
-   Reports API authorizes them as a pair.  The AS registered the worker
-   as a client and uses no Client ID Metadata Document for it.
+   Reports API authorizes them as a pair.  The worker is a registered
+   client without a Client ID Metadata Document.
 
    +=======================+===========================================+
    | Party                 | Identifier                                |
