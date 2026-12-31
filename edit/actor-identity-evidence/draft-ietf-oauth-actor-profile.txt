@@ -322,18 +322,15 @@ Table of Contents
    context.  Two identifiers refer to the same entity if any of the
    following conditions holds.
 
-   *  A configured mapping, such as a registration that associates the
-      two, establishes their equivalence.
+   *  A configured mapping establishes their equivalence.
 
    *  The identifiers are equal and trusted context establishes that one
       authority assigned both in the same namespace, where they are
       unique.
 
    *  Both have the same Client Identifier URL ([CIMD]) as sub or
-      client_id, at least one also has it as iss or is a client that the
-      AS identifies through a Client ID Metadata Document, and each
-      token or assertion carrying it comes from an issuer trusted to use
-      that URL only for that client.
+      client_id, and each issuer asserting it is trusted to use that URL
+      only for that client.
 
    String similarity and shared naming patterns satisfy none of these
    conditions.  If none holds, an implementation MUST treat the
@@ -525,11 +522,7 @@ Table of Contents
 
    1.  For a client that the AS identifies through a Client ID Metadata
        Document ([CIMD]), act.iss and act.sub are both the Client
-       Identifier URL.  If the AS instead represents that client in
-       tokens by its own identifier for it, for example after pre-
-       registration, act.sub is that identifier, not the URL, and
-       act.iss is the AS's issuer identifier, subject to the namespace
-       rules below.
+       Identifier URL.
 
    2.  For any other client established by JWT client assertion,
        delegation basis or companion-defined source, the pair is the
@@ -545,14 +538,16 @@ Table of Contents
    An actor credential falls under the first rule only if it identifies
    that client as specified in Section 5.3, using Identifier
    Reconciliation (Section 3.3) for sub.  That client need not be the
-   one authenticated in the request.  The rule covers only a client with
-   which the AS already associates a metadata document, so the AS need
-   not fetch one to classify a credential.
+   one authenticated in the request.
 
-   Authorization servers that identify the same client by its Client
-   Identifier URL derive the same pair.  What matters is that the AS
-   associates a metadata document with the client_id, not the form of
-   the client_id or prior registration (Sections 9.1 and 9.2 of [CIMD]).
+   The first rule depends on whether the AS associates a metadata
+   document with the client, not on the form of the client_id
+   (Section 9.1 of [CIMD]).  The AS need not fetch a document only to
+   classify a credential.
+
+   The first rule also applies when the AS pre-registers the Client
+   Identifier URL (Section 9.2 of [CIMD]).  If the AS instead registers
+   the client under a different client_id, the second rule applies.
 
    When the pair comes from an actor credential's iss and sub and the
    issuer scopes sub by tenant, act.sub retains the credential's sub.
@@ -560,10 +555,10 @@ Table of Contents
    act.iss for the issuer's tenant namespace, such as a tenant-specific
    issuer identifier that the issuer defines.
 
-   A pair derived from client_id or the AS's own identifier for a client
-   MUST identify one actor across all tenants the AS serves.  Except for
-   a Client Identifier URL, the AS uses a stable client-namespace
-   identifier as act.iss for a given client in either case below.
+   A pair derived from client_id MUST identify one actor across all
+   tenants the AS serves.  For a given client_id other than a Client
+   Identifier URL, the AS uses a stable client-namespace identifier as
+   act.iss in either case below.
 
    *  Client identifiers are unique only within a tenant.  The namespace
       is then that tenant's.
@@ -583,9 +578,8 @@ Table of Contents
       new actor, and no source of a new actor establishes the client as
       that actor, even if continuation (Section 5.1) is possible.
 
-   A pair derived from a client's client_id or the AS's own identifier
-   for it identifies that client under Identifier Reconciliation
-   (Section 3.3).
+   A pair derived from a client's client_id identifies that client under
+   Identifier Reconciliation (Section 3.3).
 
    The AS MUST reject the request as an input-validation failure if
    either condition holds.
