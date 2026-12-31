@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-27T00:02:51.079928+00:00",
+  "timestamp": "2026-12-31T00:01:47.316057+00:00",
   "repo": "oauth-wg/draft-ietf-oauth-actor-profile",
   "labels": [
     {
@@ -709,9 +709,17 @@
       ],
       "body": "**Priority** Medium \u00b7 **WG question 2**\n\nWhen a client presents another issuer's JWT access token in Token Exchange, should the token type be `urn:ietf:params:oauth:token-type:access_token` or `urn:ietf:params:oauth:token-type:jwt`?\n\nThe editor's copy uses `access_token` in both roles ([text](https://github.com/mcguinness/draft-mcguinness-oauth-actor-profile/blob/c09f9ed061d9700a6ae5c01f409f8db893439ec4/draft-ietf-oauth-actor-profile.md#L411-L414)). [RFC 8693 \u00a73](https://www.rfc-editor.org/rfc/rfc8693.html#section-3) describes `access_token` as a token \"issued by the given authorization server\" and uses syntax identifiers such as `jwt` for other parties' tokens.\n\nThe trade-off: under `jwt`, the type no longer separates a JWT access token from a client assertion or assertion grant, so the AS relies on `typ` (`at+jwt`, [RFC 9068 \u00a72.1](https://www.rfc-editor.org/rfc/rfc9068.html#section-2.1)). Under `access_token`, the identifier does not match RFC 8693's description.\n\n### Options\n\n- Keep `access_token`.\n- Use `jwt`.\n- Accept both.\n\nUseful input: which identifiers deployments send or accept today, in each role.\n",
       "createdAt": "2026-12-13T22:43:16Z",
-      "updatedAt": "2026-12-18T20:40:05Z",
+      "updatedAt": "2026-12-30T01:22:45Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "ojusave",
+          "authorAssociation": "NONE",
+          "body": "Two documented configurations use different identifiers for tokens from another authorization server. Short names below have the prefix `urn:ietf:params:oauth:token-type:`.\n\n| Implementation/configuration | Subject token type | Actor token type | Scope of evidence |\n| --- | --- | --- | --- |\n| PingOne, configured external trusted issuer | `jwt` | `jwt` | Signed JWTs from another PingOne environment or a third-party issuer |\n| Okta, On-Behalf-Of Token Exchange with trusted servers | `access_token` | Not established by this example | Access tokens exchanged between custom authorization servers within one tenant |\n\nPingOne's [trusted-issuer guide](https://docs.pingidentity.com/pingone/use_cases/p1_oauth_2_token_exchange_third_party_trusted_issuers.html) explicitly assigns `jwt` to either input role when the token is from an assigned trusted issuer. Its runtime example obtains an access token from that issuer using client credentials, so this includes an access-token use case rather than only arbitrary JWT assertions.\n\nOkta's [Trusted servers example](https://developer.okta.com/docs/guides/set-up-token-exchange/main/#trusted-servers) sends the subject access token to a different custom authorization server using `subject_token_type=urn:ietf:params:oauth:token-type:access_token`. That example does not send an `actor_token`; an output `act` claim is not evidence of external actor-token acceptance.\n\nSeparately, six offline checks against `google-auth-library` 11.4.1's `StsCredentials.exchangeToken` confirm that the client serializes either identifier unchanged for the subject and, when present, the actor. [Tests, locked dependencies, and results](https://gist.github.com/ojusave/5332b4da0245c4111684c375217de0a1). This is client-side serialization evidence only. I have not tested PingOne, Okta, or Google's hosted STS.\n\nThese examples suggest that the profile should explicitly define the identifier for each input role and issuer relationship. The documentation alone does not establish that either service accepts both identifiers interchangeably, or that Okta's same-tenant convention extends to arbitrary external issuers.\n",
+          "createdAt": "2026-12-30T01:22:45Z",
+          "updatedAt": "2026-12-30T01:22:45Z"
+        }
+      ]
     },
     {
       "number": 145,
@@ -792,6 +800,30 @@
       "updatedAt": "2026-12-14T18:27:37Z",
       "closedAt": null,
       "comments": []
+    },
+    {
+      "number": 160,
+      "id": "I_kwDOR1X6Tc8AAAABuI9ehw",
+      "title": "Clarify actor identifier derivation for CIMD clients without prior registration",
+      "url": "https://github.com/oauth-wg/draft-ietf-oauth-actor-profile/issues/160",
+      "state": "OPEN",
+      "author": "ojusave",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Following up on the Dec 29\u201330 OAuth WG discussion about CIMD clients, and the implementation report in #31.\n\n[Section 4.2](https://github.com/oauth-wg/draft-ietf-oauth-actor-profile/blob/ed2e2f60019cf092100a4f953d3035ffa34dada9/draft-ietf-oauth-actor-profile.md#L303-L325) derives the actor pair from the registering AS and the client's `client_id`. With a [Client ID Metadata Document](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-03), there may be no prior client registration. Which AS should be considered the registering AS in that case?\n\nI ran a small local experiment with `oidc-provider@9.16.4` (Node 24.24.0, `jose@6.3.1`). It used the library's native CIMD resolution, authorization code grant, PKCE, private_key_jwt authentication and JWT issuance, with no statically configured clients. The metadata fetch was a fixed in-memory fixture. I used a test-only issuance hook for the Actor Profile claim and an explicit fixture delegation basis; the stock library does not implement the proposed Actor Profile rule.\n\nEach scenario was repeated in three fresh runs:\n\n| Scenario | Observed result | Runs |\n| --- | --- | --- |\n| CIMD client, delegation basis present, no prior registration | `act = (AS-A issuer, client_id URL)` | 3/3 |\n| Same client URL at a second AS, with its own delegation basis | `act = (AS-B issuer, same client_id URL)`; distinct pair | 3/3 |\n| CIMD client, no independent delegation basis | `act` absent | 3/3 |\n| Native client credentials grant | `act` absent | 3/3 |\n\nThe access token signatures, issuer and audience were verified in all 12 observations. This is a local feasibility experiment, not a production or independent Actor Profile implementation. Remote metadata retrieval and tenant-specific namespace handling were not tested. No `actor_token` was presented, so this does not test Section 5.3.1's actor-credential path.\n\nWould the following addition to Section 4.2 capture the intended interpretation?\n\n> For a client identified using a Client ID Metadata Document, the AS that accepts the client identifier and validates the client metadata is considered the registering AS for the purposes of deriving the actor identifier. The namespace rules below still apply. This treatment does not establish a delegation basis by itself.\n\nSection 5.3.1 also refers to a registered client and its registered public key. I think the CIMD case warrants an explicit clarification there too, preserving the existing assertion checks and delegation check. This part is a text proposal rather than a tested actor-token path.\n\nI checked the existing APS Actor Profile candidate vectors. The general no-basis and client-credentials cases are already covered; the CIMD-specific no-prior-registration and two-AS namespace cases weren't represented in the reviewed vectors.\n\nDoes the above match the intended interpretation? I have a small patch against the current editor's copy and can send it, along with the reproducible fixture and run results, if useful.",
+      "createdAt": "2026-12-30T17:28:23Z",
+      "updatedAt": "2026-12-30T17:39:12Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "ojusave",
+          "authorAssociation": "NONE",
+          "body": "I put the [reproducible experiment, run report, captured output and proposed patch](https://github.com/ojusave/oauth-cimd-actor-profile/tree/820686ccab1681980222b1b71a8c41239595d1bf) in a public repo. The dependencies are pinned, and the README has the local reproduction commands.\n\nAll four scenarios passed in three runs (12 observations). The report distinguishes the native library behavior from the experimental Actor Profile hook, and the Section 5.3.1 text proposal from the tested authorization-code path.",
+          "createdAt": "2026-12-30T17:39:12Z",
+          "updatedAt": "2026-12-30T17:39:12Z"
+        }
+      ]
     }
   ],
   "pulls": [
@@ -4683,6 +4715,99 @@
       "headRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
       "headRefName": "edit/condense-01-history",
       "headRefOid": "c8f89664f0becbd6bcfcf92bc74fe973b4f128f0",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 161,
+      "id": "PR_kwDOR1X6Tc8AAAABbnEAJQ",
+      "title": "Clarify actor identifier derivation for CIMD clients",
+      "url": "https://github.com/oauth-wg/draft-ietf-oauth-actor-profile/pull/161",
+      "state": "OPEN",
+      "author": "ojusave",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Following up on #160 and the Dec 29/30 mailing list discussion. I updated this after Karl's suggestion to use the client identifier URL as both `act.iss` and `act.sub` when representing a CIMD client directly. Section 4.2 retains the AS namespace for locally assigned identities, and makes clear that identifying a client does not establish delegation or issuer trust. Section 5.3.1 now explicitly covers accepted CIMD metadata and the associated key without prior registration. Section 4.4's existing chain rules are unchanged.\r\n\r\nIlja reported matching behavior in his server for the original delegation-basis path. I also extended the [local experiment](https://github.com/ojusave/oauth-cimd-actor-profile/blob/729a069911ba75e35735046543ee98c8707c33f1/identity-model/README.md) in response to Tom's question. With direct CIMD identity, the two ASs issue the same actor pair while the top-level token issuers remain different. In the receiver policy fixture, when both ASs are trusted but only one has a delegation basis, the other token has no actor claim. When both have a basis but only one authorizes the requested operation, the other token is not accepted for that operation even though the actor pair is equal.\r\n\r\nThree runs: 30 signed token observations, 6 pair comparisons and 72 receiver policy decisions. All assertions passed. Native oidc-provider handles CIMD, authentication and issuance; the actor claim hook and receiver policy are fixtures. This does not test the `actor_token` path in Section 5.3.1 or token exchange.\r\n\r\nThe revised patch applies cleanly to the current editor's source. Karl, does this capture what you have in mind for -01?",
+      "createdAt": "2026-12-30T17:50:49Z",
+      "updatedAt": "2026-12-30T21:31:15Z",
+      "baseRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "baseRefName": "main",
+      "baseRefOid": "ed2e2f60019cf092100a4f953d3035ffa34dada9",
+      "headRepository": "ojusave/draft-ietf-oauth-actor-profile",
+      "headRefName": "clarify-cimd-actor-identity",
+      "headRefOid": "f224c66e72430cf9bf57be89d0a88cbaf481ed56",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [
+        {
+          "author": "ilja-radusch",
+          "authorAssociation": "NONE",
+          "body": "Our server currently issues the AS-scoped pair (our issuer, client URL), so it matches the locally assigned case here, not the direct one. Three points:\n\n1. The text allows both forms but does not say when to use which. Two ASs that choose differently produce two actors for one client, which defeats the correlation goal. Could one be the default?\n2. The `private_key_jwt` rationale does not cover public CIMD clients. Is the URL pair intended for them too?\n3. An AS that switches forms has live grants with the old pair, because refresh carries the recorded chain. A note for recipients would help.\n",
+          "createdAt": "2026-12-30T21:08:16Z",
+          "updatedAt": "2026-12-30T21:08:16Z"
+        },
+        {
+          "author": "ilja-radusch",
+          "authorAssociation": "NONE",
+          "body": "On my first question (which form should be the default), here is how the two compare when we walk through ID-JAG. One CIMD client gets an ID-JAG at AS A and redeems it at AS B.\n\n**For the URL pair**\n- A and B name the client identically. The redeeming client matches the outermost actor without a configured mapping (Identifier Reconciliation).\n- If B later establishes the client as a new actor, the pair is equal and the chain stays unchanged (Section 4.4). With AS-scoped pairs, one client appears as two hops.\n- Nothing is lost by it: the token `iss` says which AS vouches, and a grant identifier says which grant it is. In our deployment B assigns its own identifier and records A's as the parent, so A and B stay distinguishable with an equal actor pair.\n\n**For the AS-scoped pair**\n- One rule covers every client type. Other client identifiers are unique only at their AS, so they need this form anyway.\n- A and B each accepted the client under their own policy. The pair keeps that visible to a recipient, including in the nested chain. With the URL pair, a recipient that keys authority on the actor pair alone, without the token issuer, would merge the two.\n- For a public client, it does not suggest that the client proved a key.\n- For CIMD clients, recipients can already correlate on the URL in `act.sub`.\n\nEither form works for us, and we have no strong preference. What matters more is that the text names one default for CIMD clients. If that is the URL pair, two short notes would cover the points above: recipients evaluate authority together with the token issuer, and the pair does not indicate how the client authenticated.\n",
+          "createdAt": "2026-12-30T21:31:15Z",
+          "updatedAt": "2026-12-30T21:31:15Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 162,
+      "id": "PR_kwDOR1X6Tc8AAAABbqJ25A",
+      "title": "Identify CIMD clients in act by their Client Identifier URL",
+      "url": "https://github.com/oauth-wg/draft-ietf-oauth-actor-profile/pull/162",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Says how to identify an actor that is a client using a [Client ID Metadata Document](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/) (CIMD), following the list thread \"Actor Profile: act.iss for clients using Client ID Metadata Documents\".\n\nThe draft derives `act.iss` from the registering AS. A CIMD client might have no prior registration, and it brings a URL that any AS can resolve.\n\n## What changes\n\n| Section | Change |\n|---|---|\n| Identifying the Actor | For a client the AS identifies through a CIMD, `act.iss` and `act.sub` are both the Client Identifier URL. An AS that represents the client in tokens by its own identifier, for example after pre-registration, uses that identifier and its issuer identifier instead, subject to the namespace rules. The derivation rules are now ordered, and the first that applies decides the pair. An actor credential takes the URL pair only if it identifies that client, by `sub` or as its companion profile specifies. |\n| Identifier Reconciliation | (URL, URL) and (AS issuer, URL) identify the same client when each comes from an issuer trusted to use the URL only for that client. A client that the AS itself identifies through a CIMD also matches, however it authenticated. |\n| Delegation Check | A CIMD alone cannot serve as a delegation basis, because the client controls its content. |\n| JWT Client Assertion | Covers clients identified through a CIMD. The key is the client's registered key or one from its validated metadata document (CIMD Sections 4 and 5). |\n| Delegation in the Assertion | An assertion whose `iss`, `act.iss` and `act.sub` are all the client's URL is self-issued. |\n| Security Considerations | Limiting an issuer to its own namespace does not constrain a Client Identifier URL. Policy based on the actor pair alone lets a compromised issuer claim permissions intended for tokens from another issuer. |\n| Cross-domain example | The travel assistant's enterprise registration does not use a CIMD. |\n| Privacy Considerations | A stable actor pair can let recipients correlate activity across issuers as well as audiences. |\n\nFor example, two authorization servers that accept the same client both issue:\n\n```json\n{\n  \"act\": {\n    \"iss\": \"https://client.example.com/oauth/metadata.json\",\n    \"sub\": \"https://client.example.com/oauth/metadata.json\"\n  }\n}\n```\n\nThe top-level `iss` still tells the tokens apart. Each AS applies its own Delegation Check, and a recipient decides which issuers it trusts.\n\n## Why reconciliation changes\n\nThe new pair no longer equals the (`iss`, `sub`) of a token whose subject is the same client. Without the new condition, the checks that reject an actor who is also the subject would miss that case, and a `may_act` claim without `iss` would stop matching.\n\n## Normative effect\n\n* The pair for CIMD clients changes from (AS issuer, `client_id`) to the URL for both. An AS already issuing the first form would change `act.iss`.\n* Every AS that uses the URL derives the same pair. An AS that uses its own identifier needs a mapping to match pairs from other issuers.\n* An AS that identifies a client by its URL does not pair the URL with an AS namespace. An AS that does not identify the client through a CIMD still uses the `iss` and `sub` of another issuer's credential.\n* BCP 14 keywords stay at 145.\n* A CIMD alone does not qualify as a delegation basis.\n* CIMD becomes a normative reference.\n\n## Checks\n\n`make` and `make lint` pass. The -01 history entry is not updated here, because #159 rewrites that list.\n",
+      "createdAt": "2026-12-30T21:10:43Z",
+      "updatedAt": "2026-12-30T21:43:03Z",
+      "baseRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "baseRefName": "main",
+      "baseRefOid": "ed2e2f60019cf092100a4f953d3035ffa34dada9",
+      "headRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "headRefName": "edit/cimd-actor-identifier",
+      "headRefOid": "b0ead271976ebad58693fc08b2267b33c40a539d",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 163,
+      "id": "PR_kwDOR1X6Tc8AAAABbqjcoA",
+      "title": "Keep the actor's identifier separate from the evidence for it",
+      "url": "https://github.com/oauth-wg/draft-ietf-oauth-actor-profile/pull/163",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Keeps the actor's identifier separate from the evidence that supports it. Stacked on #162.\n\nSeveral workloads can authenticate as one OAuth client, and different attesters can attest to instances of that client. When the client is the actor, those differences should not change its identifier. The draft mostly behaves this way already, but does not say so, and a companion profile could choose a different pair for the same client.\n\n| Section | Change |\n|---|---|\n| Actor Identity | The pair SHOULD remain stable across changes to the actor's keys, authentication method or attesters. Before, this covered only key rotation. |\n| Identifying the Actor | A client that a companion profile establishes as the actor gets the same pair as any other client. The companion defines the pair only for other actors. |\n| Actor Tokens | The advice to present individual credentials applies to separate actors that share a registration, not to every instance of one client. |\n| Extension Points | A companion profile says whether its source establishes a client or another actor, and how it identifies a client. Evidence that can vary for the same pair belongs outside the actor object, because an equal pair leaves the inherited object unchanged. |\n\n## Normative effect\n\n* The stability SHOULD covers more kinds of change.\n* A companion profile can no longer define its own pair for a client.\n* BCP 14 keywords stay at 145.\n\n## Not included\n\nA SPIFFE credential or client attestation used for client authentication still does not qualify as an `actor_token` in Token Exchange. Direct support is left to a companion profile. The client can present a JWT access token issued to it instead.\n\n## Checks\n\n`make` and `make lint` pass.\n",
+      "createdAt": "2026-12-30T21:39:02Z",
+      "updatedAt": "2026-12-30T21:43:06Z",
+      "baseRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "baseRefName": "edit/cimd-actor-identifier",
+      "baseRefOid": "b0ead271976ebad58693fc08b2267b33c40a539d",
+      "headRepository": "oauth-wg/draft-ietf-oauth-actor-profile",
+      "headRefName": "edit/actor-identity-evidence",
+      "headRefOid": "23bee137db6aba7bd03e690e77f7b47cc09c57ee",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
