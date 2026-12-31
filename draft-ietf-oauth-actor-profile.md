@@ -788,6 +788,8 @@ An extension that defines a property of the entire chain MUST require issuers to
 
 Independently verifiable evidence can be carried under its specification.  Once validated under that specification, it can help satisfy the [Delegation Check](#delegation-check) or the [RS checks on the subject and current actor](#validating-a-delegated-request) without replacing those checks.
 
+Evidence that can vary for the same actor pair, such as a client instance attestation, belongs outside the actor object.  When a new actor's pair equals the inbound outermost pair, the inherited object stays unchanged ({{constructing-the-issued-chain}}) and could describe an earlier instance.
+
 Extensions MUST preserve the subject, actor pair semantics, retained actor order and top-level `cnf` association with the presenter.  They MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
 
 Extensions MUST specify propagation and handling of absent top-level claims and, for actor evidence, alignment with visible actors after omission or filtering and interpretation of partial coverage.
