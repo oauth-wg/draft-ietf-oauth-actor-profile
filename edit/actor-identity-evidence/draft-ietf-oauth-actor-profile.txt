@@ -328,9 +328,9 @@ Table of Contents
       authority assigned both in the same namespace, where they are
       unique.
 
-   *  Both have the same Client Identifier URL ([CIMD]) as sub or
-      client_id, and each issuer asserting it is trusted to use that URL
-      only for that client.
+   *  Trusted context establishes that both use the same Client
+      Identifier URL ([CIMD]) as sub or client_id, and each issuer
+      asserting that URL is trusted to use it only for that client.
 
    String similarity and shared naming patterns satisfy none of these
    conditions.  If none holds, an implementation MUST treat the
@@ -520,34 +520,34 @@ Table of Contents
    The AS MUST derive a new actor's (act.iss, act.sub) from the first
    row that applies.
 
-   +=================================+================+================+
-   | New actor                       | act.iss        | act.sub        |
-   +=================================+================+================+
-   | Client with a metadata document | Client         | Client         |
-   |                                 | Identifier URL | Identifier     |
-   |                                 |                | URL            |
-   +---------------------------------+----------------+----------------+
-   | Other client established by JWT | Client         | client_id      |
-   | client assertion, delegation    | namespace      |                |
-   | basis or companion profile      |                |                |
-   +---------------------------------+----------------+----------------+
-   | Subject of a JWT access token   | Credential's   | Credential's   |
-   | or JWT assertion grant          | iss or tenant  | sub            |
-   |                                 | namespace      |                |
-   +---------------------------------+----------------+----------------+
-   | Other actor established by a    | As specified   | As specified   |
-   | companion profile               |                |                |
-   +---------------------------------+----------------+----------------+
+   +=====================================+==============+==============+
+   | New actor                           | act.iss      | act.sub      |
+   +=====================================+==============+==============+
+   | Client identified by a              | That URL     | That URL     |
+   | Client Identifier URL               |              |              |
+   | ([CIMD])                            |              |              |
+   +-------------------------------------+--------------+--------------+
+   | Other client of the AS,             | Client       | client_id    |
+   | established by JWT client           | namespace    |              |
+   | assertion, delegation               |              |              |
+   | basis or companion profile          |              |              |
+   +-------------------------------------+--------------+--------------+
+   | Subject of a JWT access             | Credential's | Credential's |
+   | token or JWT assertion              | iss or       | sub          |
+   | grant                               | tenant       |              |
+   |                                     | namespace    |              |
+   +-------------------------------------+--------------+--------------+
+   | Other actor established by          | As specified | As specified |
+   | a companion profile                 |              |              |
+   +-------------------------------------+--------------+--------------+
 
                       Table 3: Deriving the Actor Pair
 
-   Client with a metadata document:  A client whose client_id the AS
-      associates with a Client ID Metadata Document ([CIMD]).  This
-      includes a pre-registered Client Identifier URL, but not a
-      client_id that merely has the form of a URL (Sections 9.1 and 9.2
-      of [CIMD]).  An actor credential can also identify such a client,
-      by matching (Section 3.3) sub or as its companion profile
-      specifies.  The AS need not fetch a document to determine this.
+   Client Identifier URL:  This row applies however the client is
+      established, including by an actor credential, if trusted context
+      establishes that the URL identifies the client under [CIMD].  A
+      client_id or sub in the form of a URL does not by itself establish
+      this.
 
    Client namespace:  The AS's issuer identifier by default.  If client
       identifiers are unique only within a tenant, it is instead a
@@ -565,27 +565,24 @@ Table of Contents
 
    The AS MUST reject the request in any of the following cases.
 
-      +========================================+====================+
-      | Case                                   | Error              |
-      +========================================+====================+
-      | Reconciliation (Section 3.3)           | Input-validation   |
-      | identifies the new actor as the input  | failure (Table 7)  |
-      | subject.                               |                    |
-      +----------------------------------------+--------------------+
-      | The client must be the actor, but the  | actor_unauthorized |
-      | AS lacks a required client namespace   |                    |
-      | for it or its client_id is not a valid |                    |
-      | StringOrURI (Section 2 of [RFC7519]).  |                    |
-      +----------------------------------------+--------------------+
-      | In Token Exchange, local policy        | actor_unauthorized |
-      | requires the client to become a new    |                    |
-      | actor, but no source establishes it as |                    |
-      | one.                                   |                    |
-      +----------------------------------------+--------------------+
+   +=============================================+====================+
+   | Case                                        | Error              |
+   +=============================================+====================+
+   | Reconciliation (Section 3.3) identifies the | Input-validation   |
+   | new actor as the input subject.             | failure (Table 7)  |
+   +---------------------------------------------+--------------------+
+   | The request requires the client as actor,   | actor_unauthorized |
+   | but either the AS lacks a required client   |                    |
+   | namespace for it or its client_id is not a  |                    |
+   | valid StringOrURI (Section 2 of [RFC7519]). |                    |
+   +---------------------------------------------+--------------------+
+   | In Token Exchange, local policy requires    | actor_unauthorized |
+   | the client to become a new actor, but no    |                    |
+   | source establishes it as one, even if       |                    |
+   | continuation (Section 5.1) is possible.     |                    |
+   +---------------------------------------------+--------------------+
 
-                       Table 4: Rejecting a New Actor
-
-   The last case applies even if continuation (Section 5.1) is possible.
+                      Table 4: Rejecting a New Actor
 
 4.3.  Delegation Check
 
@@ -606,10 +603,10 @@ Table of Contents
 
    Outside Token Exchange, a client registration MAY serve as a basis
    only if it identifies one acting entity and the AS can derive the
-   actor's identifier from the registration alone.  A Client ID Metadata
-   Document alone cannot serve as a basis, because the client controls
-   its content.  In Token Exchange, a basis can authorize a new actor
-   only after the AS identifies that actor independently.
+   actor's identifier from the registration alone.  Client-supplied
+   metadata alone cannot serve as a basis.  In Token Exchange, a basis
+   can authorize a new actor only after the AS identifies that actor
+   independently.
 
    When the AS knows that policy requires delegation for a client and
    operation (a delegation requirement), it MUST enforce that
@@ -990,12 +987,12 @@ Table of Contents
    A client assertion establishes the client as actor.  The AS validates
    it under [RFC7523] and MUST verify all of the following.
 
-   *  The assertion's iss identifies a client registered with the AS or
-      identified through a Client ID Metadata Document.
+   *  The assertion's iss identifies a client known to the AS through
+      registration or another supported client identification mechanism.
    *  The assertion's sub equals that client's client_id.
    *  The client signed the assertion with its private key and the
-      signature verifies under its registered public key or one from its
-      validated metadata document (Sections 4 and 5 of [CIMD]).
+      signature verifies under a public key that the AS has established
+      as that client's.
    *  Local policy permits that client's assertion as an actor
       credential.
 
@@ -1110,9 +1107,8 @@ Table of Contents
       to the outermost actor.
 
    *  Trusted namespace information identifies the issuer as the
-      outermost actor.  Equality of iss with act.iss or act.sub alone is
-      insufficient.  For a Client Identifier URL, equality with both is
-      sufficient.
+      outermost actor.  Equality of iss with only one of act.iss and
+      act.sub is insufficient.  Equality with both is sufficient.
 
    *  The AS does not accept prior actors and finds a nested act or a
       recognized signal of their omission.
@@ -1472,8 +1468,8 @@ Table of Contents
       distinguish credentials that share a type URI.
    *  Permitted operations and credential roles.
    *  Identity, including any new actor source, whether that source
-      establishes a client or another actor, how it identifies a client,
-      and how to derive the pair of an actor that is not a client.
+      establishes a client of the AS or another actor, how it identifies
+      such a client, and how to derive the pair of any other actor.
    *  Authority, including any scope ceiling.
    *  Authorized presenters, requester authentication or association,
       and input proofs.
@@ -1531,12 +1527,12 @@ Table of Contents
    signature authenticates a self-issued assertion but does not prove
    that the subject delegated authority to the signer (Section 6.2).
 
-   Limiting each issuer to its own namespace does not constrain a Client
-   Identifier URL, which any trusted issuer can assert.  A recipient
-   that bases policy on the actor pair alone lets a compromised issuer
-   claim permissions intended for tokens from another issuer.  An equal
-   pair establishes neither trust in the token issuer nor the actor's
-   authority for the subject (Section 4.3, Section 8.1).
+   Multiple issuers can assert the same actor pair.  A recipient that
+   trusts an issuer to identify an actor does not necessarily trust it
+   to authorize that actor to act for a particular subject (Section 4.3,
+   Section 8.1).  Policy based on the actor pair alone can let a
+   compromised issuer claim permissions intended for tokens from another
+   issuer.
 
 12.2.  Confused Deputy and Authorization Bypass
 
