@@ -45,6 +45,18 @@ normative:
   RFC8693:
   RFC9068:
   RFC9449:
+  CIMD:
+    title: "OAuth Client ID Metadata Document"
+    author:
+     -
+        fullname: Aaron Parecki
+        organization: Okta
+     -
+        fullname: Emelia Smith
+    date: 2026-11-02
+    seriesinfo:
+      Internet-Draft: draft-ietf-oauth-client-id-metadata-document-03
+    target: https://www.ietf.org/archive/id/draft-ietf-oauth-client-id-metadata-document-03.txt
   OpenID.Core:
     title: "OpenID Connect Core 1.0 incorporating errata set 2"
     author:
@@ -206,12 +218,13 @@ A recipient MUST NOT infer delegation from client identity alone.  Implementatio
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
-An implementation compares identifiers using any validated tenant context.  Two identifiers refer to the same entity if either condition holds.
+An implementation compares identifiers using any validated tenant context.  Two identifiers refer to the same entity if any of the following conditions holds.
 
 *  A configured mapping establishes their equivalence.
 *  The identifiers are equal and trusted context establishes that one authority assigned both in the same namespace, where they are unique.
+*  Trusted context establishes that both use the same Client Identifier URL ({{CIMD}}) as `sub` or `client_id`, and each issuer asserting that URL is trusted to use it only for that client.
 
-String similarity and shared naming patterns satisfy neither condition.  If neither condition holds, an implementation MUST treat the identifiers as distinct and MUST reject a request or token that requires a match.
+String similarity and shared naming patterns satisfy none of these conditions.  If none holds, an implementation MUST treat the identifiers as distinct and MUST reject a request or token that requires a match.
 
 ## Delegation Chains {#delegation-chains}
 
@@ -304,10 +317,14 @@ The AS MUST derive a new actor's (`act.iss`, `act.sub`) from the first row that 
 
 | New actor | `act.iss` | `act.sub` |
 |---|---|---|
-| Client of the AS, established by JWT client assertion or delegation basis | Client namespace | `client_id` |
+| Client identified by a Client Identifier URL ({{CIMD}}) | That URL | That URL |
+| Other client of the AS, established by JWT client assertion or delegation basis | Client namespace | `client_id` |
 | Subject of a JWT access token or JWT assertion grant | Credential's `iss` or tenant namespace | Credential's `sub` |
 | Actor established by a companion profile | As specified | As specified |
 {: title="Deriving the Actor Pair"}
+
+Client Identifier URL:
+: The first row applies when trusted context establishes that the actor is a client identified under {{CIMD}}, regardless of how the AS established the actor.  A URL-valued `client_id` or `sub` alone is insufficient.
 
 Client namespace:
 : The AS's issuer identifier by default.  If client identifiers are unique only within a tenant, it is instead a stable identifier for that tenant's namespace.  If the default pair could equal another entity's (`iss`, `sub`) in a token the AS issues, it is instead a stable identifier for a separate client namespace.  The pair MUST identify one actor across all tenants the AS serves.  It identifies the client under [Identifier Reconciliation](#identifier-reconciliation).
@@ -345,7 +362,7 @@ An AS with authoritative knowledge of revocation SHOULD refuse to issue a token 
 
 ## Constructing the Issued Chain {#constructing-the-issued-chain}
 
-The AS MUST issue the inbound chain as `act` when it carries the chain forward or when the new actor's (`act.iss`, `act.sub`) pair equals the inbound outermost pair.  For every other new actor, the AS MUST add a new outermost object and nest any inbound chain inside it.  A match by mapping alone therefore adds a hop.
+The AS MUST issue the inbound chain as `act` when it carries the chain forward or when the new actor's (`act.iss`, `act.sub`) pair equals the inbound outermost pair.  For every other new actor, the AS MUST add a new outermost object and nest any inbound chain inside it.  A match without equal pairs therefore adds a hop.
 
 The actor chain records changes to the outermost actor pair.  A companion profile can record delegation events separately, even when the chain stays unchanged.
 
@@ -935,7 +952,7 @@ The enterprise AS issues an ID-JAG bound to AgentJKT.
 }
 ~~~
 
-As ID-JAG requires, `client_id` identifies the assistant's registration at the travel provider.  The [actor pair](#identifying-the-actor) identifies the assistant by its enterprise registration.  Here `act.iss` identifies the enterprise AS and `act.sub` carries the enterprise client identifier from the assertion's `sub`.
+As ID-JAG requires, `client_id` identifies the assistant's registration at the travel provider.  The [actor pair](#identifying-the-actor) identifies the assistant by its enterprise registration, which does not use a Client ID Metadata Document.  Here `act.iss` identifies the enterprise AS and `act.sub` carries the enterprise client identifier from the assertion's `sub`.
 
 ## Access Token for the Booking Tool {#access-token-for-the-booking-tool}
 
@@ -1037,7 +1054,7 @@ Without such evidence, the two visible actors leave earlier history unknown.  A 
 
 # Service-to-Service Delegation Example {#service-to-service-delegation-example}
 
-A report worker acts for a billing job.  Both are workloads.  The Reports API authorizes them as a pair.
+A report worker acts for a billing job.  Both are workloads.  The Reports API authorizes them as a pair.  The worker is a registered client without a Client ID Metadata Document.
 
 | Party | Identifier |
 |-------|------------|
