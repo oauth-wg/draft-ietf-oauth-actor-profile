@@ -299,9 +299,11 @@ Table of Contents
 
    The pair (act.iss, act.sub) is the actor's canonical identifier and
    SHOULD remain stable across changes to the actor's keys,
-   authentication method or attesters.  If act.sub is a key thumbprint,
-   rotating the key changes the actor's identifier.  Reassigning the
-   pair can give another actor authority under delegations keyed to it.
+   authentication method or attesters.  It does not indicate how the
+   actor authenticated or whether it proved possession of a key.  If
+   act.sub is a key thumbprint, rotating the key changes the actor's
+   identifier.  Reassigning the pair can give another actor authority
+   under delegations keyed to it.
 
    Changing an identifier alone does not invalidate issued tokens.
    Delegations and policy entries keyed to the old identifier transfer
@@ -520,28 +522,27 @@ Table of Contents
    The AS MUST derive a new actor's (act.iss, act.sub) from the first
    row that applies.
 
-   +=====================================+==============+==============+
-   | New actor                           | act.iss      | act.sub      |
-   +=====================================+==============+==============+
-   | Client identified by a              | That URL     | That URL     |
-   | Client Identifier URL               |              |              |
-   | ([CIMD])                            |              |              |
-   +-------------------------------------+--------------+--------------+
-   | Other client of the AS,             | Client       | client_id    |
-   | established by JWT client           | namespace    |              |
-   | assertion, delegation               |              |              |
-   | basis or companion profile          |              |              |
-   +-------------------------------------+--------------+--------------+
-   | Subject of a JWT access             | Credential's | Credential's |
-   | token or JWT assertion              | iss or       | sub          |
-   | grant                               | tenant       |              |
-   |                                     | namespace    |              |
-   +-------------------------------------+--------------+--------------+
-   | Other actor established by          | As specified | As specified |
-   | a companion profile                 |              |              |
-   +-------------------------------------+--------------+--------------+
+     +================================+==============+==============+
+     | New actor                      | act.iss      | act.sub      |
+     +================================+==============+==============+
+     | Client identified by a Client  | That URL     | That URL     |
+     | Identifier URL ([CIMD])        |              |              |
+     +--------------------------------+--------------+--------------+
+     | Other client of the AS,        | Client       | client_id    |
+     | established by JWT client      | namespace    |              |
+     | assertion, delegation basis or |              |              |
+     | companion-defined actor source |              |              |
+     +--------------------------------+--------------+--------------+
+     | Subject of a JWT access token  | Credential's | Credential's |
+     | or JWT assertion grant         | iss or       | sub          |
+     |                                | tenant       |              |
+     |                                | namespace    |              |
+     +--------------------------------+--------------+--------------+
+     | Other actor established by a   | As specified | As specified |
+     | companion-defined actor source |              |              |
+     +--------------------------------+--------------+--------------+
 
-                      Table 3: Deriving the Actor Pair
+                     Table 3: Deriving the Actor Pair
 
    Client Identifier URL:  The first row applies when trusted context
       establishes that the actor is a client identified under [CIMD],
@@ -1465,9 +1466,9 @@ Table of Contents
    *  Recognition and validation, including issuer trust and how to
       distinguish credentials that share a type URI.
    *  Permitted operations and credential roles.
-   *  Identity, including any new actor source, whether that source
-      establishes a client of the AS or another actor, how it identifies
-      such a client, and how to derive the pair of any other actor.
+   *  Identity, including any new actor source.  Specify how the source
+      identifies a client of the AS or, for another actor, how to derive
+      the actor pair.
    *  Authority, including any scope ceiling.
    *  Authorized presenters, requester authentication or association,
       and input proofs.

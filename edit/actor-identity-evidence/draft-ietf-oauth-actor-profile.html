@@ -1549,7 +1549,7 @@ act-object = {
             </tr>
           </tbody>
         </table>
-<p id="section-3.2-2">The pair (<code>act.iss</code>, <code>act.sub</code>) is the actor's canonical identifier and <span class="bcp14">SHOULD</span> remain stable across changes to the actor's keys, authentication method or attesters.  If <code>act.sub</code> is a key thumbprint, rotating the key changes the actor's identifier.  Reassigning the pair can give another actor authority under delegations keyed to it.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">The pair (<code>act.iss</code>, <code>act.sub</code>) is the actor's canonical identifier and <span class="bcp14">SHOULD</span> remain stable across changes to the actor's keys, authentication method or attesters.  It does not indicate how the actor authenticated or whether it proved possession of a key.  If <code>act.sub</code> is a key thumbprint, rotating the key changes the actor's identifier.  Reassigning the pair can give another actor authority under delegations keyed to it.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
 <p id="section-3.2-3">Changing an identifier alone does not invalidate issued tokens.  Delegations and policy entries keyed to the old identifier transfer only by explicit association.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 <p id="section-3.2-4">A token cannot represent delegation if the outermost actor identifies the subject.  This occurs if the actor's pair exactly equals the token's (<code>iss</code>, <code>sub</code>) or if <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 3.3</a>)</span> establishes that both identify the same entity.<a href="#section-3.2-4" class="pilcrow">¶</a></p>
 <p id="section-3.2-5">A recipient <span class="bcp14">MUST NOT</span> infer delegation from client identity alone.  Implementations <span class="bcp14">MUST NOT</span> substitute <code>client_id</code>, <code>azp</code>, or other client identity signals for a present <code>act</code>.<a href="#section-3.2-5" class="pilcrow">¶</a></p>
@@ -1753,7 +1753,7 @@ act-object = {
               <td class="text-left" rowspan="1" colspan="1">That URL</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Other client of the AS, established by JWT client assertion, delegation basis or companion profile</td>
+              <td class="text-left" rowspan="1" colspan="1">Other client of the AS, established by JWT client assertion, delegation basis or companion-defined actor source</td>
               <td class="text-left" rowspan="1" colspan="1">Client namespace</td>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>client_id</code>
@@ -1766,7 +1766,7 @@ act-object = {
 </td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Other actor established by a companion profile</td>
+              <td class="text-left" rowspan="1" colspan="1">Other actor established by a companion-defined actor source</td>
               <td class="text-left" rowspan="1" colspan="1">As specified</td>
               <td class="text-left" rowspan="1" colspan="1">As specified</td>
             </tr>
@@ -2658,7 +2658,7 @@ If local policy requires concealing which check failed, the RS <span class="bcp1
           <p id="section-11-3.2.1">Permitted operations and credential roles.<a href="#section-11-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="compact" id="section-11-3.3">
-          <p id="section-11-3.3.1">Identity, including any new actor source, whether that source establishes a client of the AS or another actor, how it identifies such a client, and how to derive the pair of any other actor.<a href="#section-11-3.3.1" class="pilcrow">¶</a></p>
+          <p id="section-11-3.3.1">Identity, including any new actor source.  Specify how the source identifies a client of the AS or, for another actor, how to derive the actor pair.<a href="#section-11-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="compact" id="section-11-3.4">
           <p id="section-11-3.4.1">Authority, including any scope ceiling.<a href="#section-11-3.4.1" class="pilcrow">¶</a></p>
