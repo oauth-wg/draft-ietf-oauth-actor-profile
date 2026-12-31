@@ -549,22 +549,22 @@ Table of Contents
    Identifier URL (Section 9.2 of [CIMD]).  If the AS instead registers
    the client under a different client_id, the second rule applies.
 
-   When the pair comes from an actor credential's iss and sub and the
-   issuer scopes sub by tenant, act.sub retains the credential's sub.
-   In that case, the AS uses validated tenant context to select a stable
-   act.iss for the issuer's tenant namespace, such as a tenant-specific
-   issuer identifier that the issuer defines.
-
-   A pair derived from client_id MUST identify one actor across all
-   tenants the AS serves.  For a given client_id other than a Client
-   Identifier URL, the AS uses a stable client-namespace identifier as
-   act.iss in either case below.
+   Under the second rule, the pair MUST identify one actor across all
+   tenants the AS serves.  For a given client, the AS uses a stable
+   client-namespace identifier as act.iss, instead of its issuer
+   identifier, in either of the following cases.
 
    *  Client identifiers are unique only within a tenant.  The namespace
       is then that tenant's.
 
-   *  Using the AS issuer identifier could collide with another entity's
-      (iss, sub) in a token the AS issues.
+   *  The AS issuer identifier and client_id could equal another
+      entity's (iss, sub) in a token the AS issues.
+
+   Under the third rule, if the credential's issuer scopes sub by
+   tenant, act.sub is still the credential's sub.  The AS uses validated
+   context to determine the tenant and sets act.iss to a stable
+   identifier for that tenant's namespace, such as a tenant-specific
+   issuer identifier that the issuer defines.
 
    When the request presents no invalid actor credential (Section 5.3),
    the AS MUST reject the request with actor_unauthorized in either of
