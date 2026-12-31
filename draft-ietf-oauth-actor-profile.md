@@ -208,7 +208,7 @@ Per-actor confirmation members such as `act.cnf` are extension data with no proo
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The pair (`act.iss`, `act.sub`) is the actor's canonical identifier and SHOULD remain stable across presenter key rotation.  If `act.sub` is a key thumbprint, rotating the key changes the actor's identifier.  Reassigning the pair can give another actor authority under delegations keyed to it.
+The pair (`act.iss`, `act.sub`) is the actor's canonical identifier and SHOULD remain stable across changes to the actor's keys, authentication method or attesters.  It does not indicate how the actor authenticated or whether it proved possession of a key.  If `act.sub` is a key thumbprint, rotating the key changes the actor's identifier.  Reassigning the pair can give another actor authority under delegations keyed to it.
 
 Changing an identifier alone does not invalidate issued tokens.  Delegations and policy entries keyed to the old identifier transfer only by explicit association.
 
@@ -318,9 +318,9 @@ The AS MUST derive a new actor's (`act.iss`, `act.sub`) from the first row that 
 | New actor | `act.iss` | `act.sub` |
 |---|---|---|
 | Client identified by a Client Identifier URL ({{CIMD}}) | That URL | That URL |
-| Other client of the AS, established by JWT client assertion or delegation basis | Client namespace | `client_id` |
+| Other client of the AS, established by JWT client assertion, delegation basis or companion-defined actor source | Client namespace | `client_id` |
 | Subject of a JWT access token or JWT assertion grant | Credential's `iss` or tenant namespace | Credential's `sub` |
-| Actor established by a companion profile | As specified | As specified |
+| Other actor established by a companion-defined actor source | As specified | As specified |
 {: title="Deriving the Actor Pair"}
 
 Client Identifier URL:
@@ -519,7 +519,7 @@ The AS MUST reject the request with `invalid_request` if any of the following ho
 *  Policy requires a match to an inbound outermost actor and [reconciliation](#identifier-reconciliation) fails to establish it.
 *  The issuer scopes `sub` by tenant and validated context does not identify the [tenant namespace](#identifying-the-actor) in which `sub` is unique.
 
-Actors sharing a registration SHOULD present individual credentials.  A client assertion identifies only the shared client.
+Separate actors that share a client registration SHOULD each present their own credential.  A client assertion identifies only the shared client.
 
 ### JWT Client Assertion {#jwt-client-assertion}
 
@@ -777,7 +777,7 @@ For each new use, the companion profile MUST specify the following where existin
 
 *  Recognition and validation, including issuer trust and how to distinguish credentials that share a type URI.
 *  Permitted operations and credential roles.
-*  Identity, including any new actor source and how to derive the actor pair.
+*  Identity, including any new actor source.  Specify how the source identifies a client of the AS or, for another actor, how to derive the actor pair.
 *  Authority, including any scope ceiling.
 *  Authorized presenters, requester authentication or association, and input proofs.
 *  Permitted transitions, including whether rebind supersedes a binding.
@@ -787,6 +787,8 @@ For each new use, the companion profile MUST specify the following where existin
 An extension that defines a property of the entire chain MUST require issuers to establish that property for the issued chain before asserting it.  For example, adding an actor can invalidate a claim that every hop has a receipt.
 
 Independently verifiable evidence can be carried under its specification.  Once validated under that specification, it can help satisfy the [Delegation Check](#delegation-check) or the [RS checks on the subject and current actor](#validating-a-delegated-request) without replacing those checks.
+
+Evidence that can vary for the same actor pair, such as a client instance attestation, belongs outside the actor object.  When a new actor's pair equals the inbound outermost pair, the inherited object stays unchanged ({{constructing-the-issued-chain}}) and could describe an earlier instance.
 
 Extensions MUST preserve the subject, actor pair semantics, retained actor order and top-level `cnf` association with the presenter.  They MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
 
