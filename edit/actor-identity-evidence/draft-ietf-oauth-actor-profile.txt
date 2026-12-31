@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        30 December 2026
-Expires: 3 July 2027
+Intended status: Standards Track                        31 December 2026
+Expires: 4 July 2027
 
 
                    OAuth Actor Profile for Delegation
@@ -55,7 +55,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 3 July 2027.
+   This Internet-Draft will expire on 4 July 2027.
 
 Copyright Notice
 
@@ -322,7 +322,8 @@ Table of Contents
    context.  Two identifiers refer to the same entity if any of the
    following conditions holds.
 
-   *  A configured mapping establishes their equivalence.
+   *  A configured mapping, such as a registration that associates the
+      two, establishes their equivalence.
 
    *  The identifiers are equal and trusted context establishes that one
       authority assigned both in the same namespace, where they are
@@ -331,7 +332,8 @@ Table of Contents
    *  Both have the same Client Identifier URL ([CIMD]) as sub or
       client_id, at least one also has it as iss or is a client that the
       AS identifies through a Client ID Metadata Document, and each
-      comes from an issuer trusted to use that URL only for that client.
+      token or assertion carrying it comes from an issuer trusted to use
+      that URL only for that client.
 
    String similarity and shared naming patterns satisfy none of these
    conditions.  If none holds, an implementation MUST treat the
@@ -543,7 +545,9 @@ Table of Contents
    An actor credential falls under the first rule only if it identifies
    that client as specified in Section 5.3, using Identifier
    Reconciliation (Section 3.3) for sub.  That client need not be the
-   one authenticated in the request.
+   one authenticated in the request.  The rule covers only a client with
+   which the AS already associates a metadata document, so the AS need
+   not fetch one to classify a credential.
 
    Authorization servers that identify the same client by its Client
    Identifier URL derive the same pair.  What matters is that the AS
