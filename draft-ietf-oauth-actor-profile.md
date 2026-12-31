@@ -519,7 +519,7 @@ The AS MUST reject the request with `invalid_request` if any of the following ho
 *  Policy requires a match to an inbound outermost actor and [reconciliation](#identifier-reconciliation) fails to establish it.
 *  The issuer scopes `sub` by tenant and validated context does not identify the [tenant namespace](#identifying-the-actor) in which `sub` is unique.
 
-Actors sharing a registration SHOULD present individual credentials.  A client assertion identifies only the shared client.
+Separate actors that share a client registration SHOULD each present their own credential.  A client assertion identifies only the shared client.
 
 ### JWT Client Assertion {#jwt-client-assertion}
 
