@@ -352,7 +352,7 @@ The AS MUST reject the request if local policy prohibits the relationship or a r
 
 A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule can cover a class of actors.
 
-Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  In Token Exchange, a basis can authorize a new actor only after the AS identifies that actor independently.
+Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  Client-supplied metadata alone cannot serve as a basis.  In Token Exchange, a basis can authorize a new actor only after the AS identifies that actor independently.
 
 When the AS knows that policy requires delegation for a client and operation (a delegation requirement), it MUST enforce that requirement across all grant types the policy covers.  This includes rejecting an otherwise valid JWT assertion grant without `act`.
 
@@ -530,9 +530,9 @@ A JWT `actor_token` is a client assertion if either condition holds.
 
 A client assertion establishes the client as actor.  The AS validates it under {{RFC7523}} and MUST verify all of the following.
 
-*  The assertion's `iss` identifies a client registered with the AS.
+*  The assertion's `iss` identifies a client known to the AS through registration or another supported client identification mechanism.
 *  The assertion's `sub` equals that client's `client_id`.
-*  The client signed the assertion with its private key and the signature verifies under its registered public key.
+*  The assertion's signature verifies under a public key that the AS has established for that client.
 *  Local policy permits that client's assertion as an actor credential.
 {: spacing="compact"}
 
