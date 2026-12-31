@@ -45,6 +45,18 @@ normative:
   RFC8693:
   RFC9068:
   RFC9449:
+  CIMD:
+    title: "OAuth Client ID Metadata Document"
+    author:
+     -
+        fullname: Aaron Parecki
+        organization: Okta
+     -
+        fullname: Emelia Smith
+    date: 2026-11-02
+    seriesinfo:
+      Internet-Draft: draft-ietf-oauth-client-id-metadata-document-03
+    target: https://www.ietf.org/archive/id/draft-ietf-oauth-client-id-metadata-document-03.txt
   OpenID.Core:
     title: "OpenID Connect Core 1.0 incorporating errata set 2"
     author:
@@ -206,12 +218,13 @@ A recipient MUST NOT infer delegation from client identity alone.  Implementatio
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
-An implementation compares identifiers using any validated tenant context.  Two identifiers refer to the same entity if either condition holds.
+An implementation compares identifiers using any validated tenant context.  Two identifiers refer to the same entity if any of the following conditions holds.
 
 *  A configured mapping establishes their equivalence.
 *  The identifiers are equal and trusted context establishes that one authority assigned both in the same namespace, where they are unique.
+*  Trusted context establishes that both use the same Client Identifier URL ({{CIMD}}) as `sub` or `client_id`, and each issuer asserting that URL is trusted to use it only for that client.
 
-String similarity and shared naming patterns satisfy neither condition.  If neither condition holds, an implementation MUST treat the identifiers as distinct and MUST reject a request or token that requires a match.
+String similarity and shared naming patterns satisfy none of these conditions.  If none holds, an implementation MUST treat the identifiers as distinct and MUST reject a request or token that requires a match.
 
 ## Delegation Chains {#delegation-chains}
 
@@ -300,30 +313,33 @@ Only the sources below or those defined by a companion profile ({{extension-poin
 
 The AS MUST NOT infer delegation or designate the client as actor solely from differing `sub` and `client_id` or the absence of actor credentials.
 
-The AS MUST derive a new actor's (`act.iss`, `act.sub`) as follows.
+The AS MUST derive a new actor's (`act.iss`, `act.sub`) from the first row that applies.
 
-*  For a client established by JWT client assertion or delegation basis, the pair is the registering AS's issuer identifier and the client's `client_id`, subject to the namespace rules below.
-*  For a JWT access token or JWT assertion grant, the pair is its `iss` and `sub`, subject to tenant scoping.
-*  For a companion-defined source, the companion profile specifies the pair.
+| New actor | `act.iss` | `act.sub` |
+|---|---|---|
+| Client identified by a Client Identifier URL ({{CIMD}}) | That URL | That URL |
+| Other client of the AS, established by JWT client assertion or delegation basis | Client namespace | `client_id` |
+| Subject of a JWT access token or JWT assertion grant | Credential's `iss` or tenant namespace | Credential's `sub` |
+| Actor established by a companion profile | As specified | As specified |
+{: title="Deriving the Actor Pair"}
 
-When an actor credential's issuer scopes `sub` by tenant, `act.sub` retains the credential's `sub`.  In that case, the AS uses validated tenant context to select a stable `act.iss` for the issuer's tenant namespace, such as a tenant-specific issuer identifier that the issuer defines.
+Client Identifier URL:
+: The first row applies when trusted context establishes that the actor is a client identified under {{CIMD}}, regardless of how the AS established the actor.  A URL-valued `client_id` or `sub` alone is insufficient.
 
-A pair derived from `client_id` MUST identify one actor across all tenants the AS serves.  For a given `client_id`, the AS uses a stable client-namespace identifier as `act.iss` in either case below.
+Client namespace:
+: The AS's issuer identifier by default.  If client identifiers are unique only within a tenant, it is instead a stable identifier for that tenant's namespace.  If the default pair could equal another entity's (`iss`, `sub`) in a token the AS issues, it is instead a stable identifier for a separate client namespace.  The pair MUST identify one actor across all tenants the AS serves.  It identifies the client under [Identifier Reconciliation](#identifier-reconciliation).
 
-*  Client identifiers are unique only within a tenant.  The namespace is then that tenant's.
-*  Using the AS issuer identifier could collide with another entity's (`iss`, `sub`) in a token the AS issues.
+Tenant namespace:
+: Used when the credential's issuer scopes `sub` by tenant.  It is a stable identifier for that tenant's namespace, such as a tenant-specific issuer identifier that the issuer defines.  The AS determines the tenant from validated context.
 
-When the request presents no invalid [actor credential](#actor-tokens), the AS MUST reject the request with `actor_unauthorized` in either of the following cases.
+The AS MUST reject the request in any of the following cases.
 
-*  The request requires the client as actor, and either the AS lacks a required client-namespace identifier or the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
-*  In Token Exchange, local policy requires the client to become a new actor, and no source of a new actor establishes the client as that actor, even if [continuation](#presenter-transitions) is possible.
-
-A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
-
-The AS MUST reject the request as an input-validation failure if either condition holds.
-
-*  The new actor's pair equals the input subject's (`iss`, `sub`) in a namespace where that pair is unique.
-*  [Reconciliation](#identifier-reconciliation) otherwise identifies the new actor as that subject.
+| Case | Error |
+|---|---|
+| [Reconciliation](#identifier-reconciliation) identifies the new actor as the input subject. | [Input-validation failure](#token-endpoint-errors-by-operation) |
+| The request requires the client as actor, but either the AS lacks a required client namespace for it or its `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}). | `actor_unauthorized` |
+| In Token Exchange, local policy requires the client to become a new actor, but no source establishes it as one, even if [continuation](#presenter-transitions) is possible. | `actor_unauthorized` |
+{: title="Rejecting a New Actor"}
 
 ## Delegation Check {#delegation-check}
 
@@ -336,7 +352,7 @@ The AS MUST reject the request if local policy prohibits the relationship or a r
 
 A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule can cover a class of actors.
 
-Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  In Token Exchange, a basis can authorize a new actor only after the AS identifies that actor independently.
+Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  Client-supplied metadata alone cannot serve as a basis.  In Token Exchange, a basis can authorize a new actor only after the AS identifies that actor independently.
 
 When the AS knows that policy requires delegation for a client and operation (a delegation requirement), it MUST enforce that requirement across all grant types the policy covers.  This includes rejecting an otherwise valid JWT assertion grant without `act`.
 
@@ -346,7 +362,7 @@ An AS with authoritative knowledge of revocation SHOULD refuse to issue a token 
 
 ## Constructing the Issued Chain {#constructing-the-issued-chain}
 
-The AS MUST issue the inbound chain as `act` when it carries the chain forward or when the new actor's (`act.iss`, `act.sub`) pair equals the inbound outermost pair.  For every other new actor, the AS MUST add a new outermost object and nest any inbound chain inside it.  A match by mapping alone therefore adds a hop.
+The AS MUST issue the inbound chain as `act` when it carries the chain forward or when the new actor's (`act.iss`, `act.sub`) pair equals the inbound outermost pair.  For every other new actor, the AS MUST add a new outermost object and nest any inbound chain inside it.  A match without equal pairs therefore adds a hop.
 
 The actor chain records changes to the outermost actor pair.  A companion profile can record delegation events separately, even when the chain stays unchanged.
 
@@ -514,9 +530,9 @@ A JWT `actor_token` is a client assertion if either condition holds.
 
 A client assertion establishes the client as actor.  The AS validates it under {{RFC7523}} and MUST verify all of the following.
 
-*  The assertion's `iss` identifies a client registered with the AS.
+*  The assertion's `iss` identifies a client known to the AS through registration or another supported client identification mechanism.
 *  The assertion's `sub` equals that client's `client_id`.
-*  The client signed the assertion with its private key and the signature verifies under its registered public key.
+*  The assertion's signature verifies under a public key that the AS has established for that client.
 *  Local policy permits that client's assertion as an actor credential.
 {: spacing="compact"}
 
@@ -788,6 +804,8 @@ An attacker who injects or forges `act` can impersonate an actor and exercise a 
 
 Granting foreign actors local rights without explicit trust extends the reach of a compromised issuer.  For example, a resource can trust a partner AS to assert actor identifiers in the partner's namespace while reserving its own namespace for local issuers.  A valid signature authenticates a self-issued assertion but does not prove that the subject delegated authority to the signer ({{delegation-in-the-assertion}}).
 
+Multiple issuers can assert the same actor pair.  A recipient that trusts an issuer to identify an actor does not necessarily trust it to authorize that actor to act for a particular subject ({{delegation-check}}, {{validating-a-delegated-request}}).  Policy based on the actor pair alone can let a compromised issuer claim permissions intended for tokens from another issuer.
+
 ## Confused Deputy and Authorization Bypass
 
 Checking only `sub` lets an unauthorized actor exercise the subject's rights.  Retaining `act` and the outermost actor when omitting prior actors allows resource servers that implement only this profile to recognize delegation and enforce actor authorization ({{omitting-prior-actors}}).
@@ -816,7 +834,7 @@ Token Exchange does not generally propagate revocation ({{Section 2.1 of RFC8693
 
 # Privacy Considerations {#privacy-considerations}
 
-A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  A stable actor pair can let recipients correlate activity across audiences.
+A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  A stable actor pair can let recipients correlate activity across audiences and issuers.
 
 Issuers control disclosure through audience selection.  When creating an actor object, issuers SHOULD include only the optional information the token's recipients need.  Issuers carry inherited actor objects unchanged unless [omission](#omitting-prior-actors) is permitted.  During [introspection](#token-introspection), the AS can filter inner actors for a particular recipient.
 
@@ -936,7 +954,7 @@ The enterprise AS issues an ID-JAG bound to AgentJKT.
 }
 ~~~
 
-As ID-JAG requires, `client_id` identifies the assistant's registration at the travel provider.  The [actor pair](#identifying-the-actor) identifies the assistant by its enterprise registration.  Here `act.iss` identifies the enterprise AS and `act.sub` carries the enterprise client identifier from the assertion's `sub`.
+As ID-JAG requires, `client_id` identifies the assistant's registration at the travel provider.  The [actor pair](#identifying-the-actor) identifies the assistant by its enterprise registration, which does not use a Client ID Metadata Document.  Here `act.iss` identifies the enterprise AS and `act.sub` carries the enterprise client identifier from the assertion's `sub`.
 
 ## Access Token for the Booking Tool {#access-token-for-the-booking-tool}
 
@@ -1038,7 +1056,7 @@ Without such evidence, the two visible actors leave earlier history unknown.  A 
 
 # Service-to-Service Delegation Example {#service-to-service-delegation-example}
 
-A report worker acts for a billing job.  Both are workloads.  The Reports API authorizes them as a pair.
+A report worker acts for a billing job.  Both are workloads.  The Reports API authorizes them as a pair.  The worker is a registered client without a Client ID Metadata Document.
 
 | Party | Identifier |
 |-------|------------|
