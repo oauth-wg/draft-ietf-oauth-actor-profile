@@ -804,6 +804,8 @@ An attacker who injects or forges `act` can impersonate an actor and exercise a 
 
 Granting foreign actors local rights without explicit trust extends the reach of a compromised issuer.  For example, a resource can trust a partner AS to assert actor identifiers in the partner's namespace while reserving its own namespace for local issuers.  A valid signature authenticates a self-issued assertion but does not prove that the subject delegated authority to the signer ({{delegation-in-the-assertion}}).
 
+Multiple issuers can assert the same actor pair.  A recipient that trusts an issuer to identify an actor does not necessarily trust it to authorize that actor to act for a particular subject ({{delegation-check}}, {{validating-a-delegated-request}}).  Policy based on the actor pair alone can let a compromised issuer claim permissions intended for tokens from another issuer.
+
 ## Confused Deputy and Authorization Bypass
 
 Checking only `sub` lets an unauthorized actor exercise the subject's rights.  Retaining `act` and the outermost actor when omitting prior actors allows resource servers that implement only this profile to recognize delegation and enforce actor authorization ({{omitting-prior-actors}}).
@@ -832,7 +834,7 @@ Token Exchange does not generally propagate revocation ({{Section 2.1 of RFC8693
 
 # Privacy Considerations {#privacy-considerations}
 
-A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  A stable actor pair can let recipients correlate activity across audiences.
+A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  A stable actor pair can let recipients correlate activity across audiences and issuers.
 
 Issuers control disclosure through audience selection.  When creating an actor object, issuers SHOULD include only the optional information the token's recipients need.  Issuers carry inherited actor objects unchanged unless [omission](#omitting-prior-actors) is permitted.  During [introspection](#token-introspection), the AS can filter inner actors for a particular recipient.
 
