@@ -543,11 +543,10 @@ Table of Contents
 
                       Table 3: Deriving the Actor Pair
 
-   Client Identifier URL:  This row applies however the client is
-      established, including by an actor credential, if trusted context
-      establishes that the URL identifies the client under [CIMD].  A
-      client_id or sub in the form of a URL does not by itself establish
-      this.
+   Client Identifier URL:  The first row applies when trusted context
+      establishes that the actor is a client identified under [CIMD],
+      regardless of how the AS established the actor.  A URL-valued
+      client_id or sub alone is insufficient.
 
    Client namespace:  The AS's issuer identifier by default.  If client
       identifiers are unique only within a tenant, it is instead a
@@ -990,9 +989,8 @@ Table of Contents
    *  The assertion's iss identifies a client known to the AS through
       registration or another supported client identification mechanism.
    *  The assertion's sub equals that client's client_id.
-   *  The client signed the assertion with its private key and the
-      signature verifies under a public key that the AS has established
-      as that client's.
+   *  The assertion's signature verifies under a public key that the AS
+      has established for that client.
    *  Local policy permits that client's assertion as an actor
       credential.
 
@@ -1107,8 +1105,8 @@ Table of Contents
       to the outermost actor.
 
    *  Trusted namespace information identifies the issuer as the
-      outermost actor.  Equality of iss with only one of act.iss and
-      act.sub is insufficient.  Equality with both is sufficient.
+      outermost actor.  Equality of iss with act.iss or act.sub alone is
+      insufficient.
 
    *  The AS does not accept prior actors and finds a nested act or a
       recognized signal of their omission.
