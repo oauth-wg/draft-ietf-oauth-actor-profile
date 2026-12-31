@@ -318,9 +318,9 @@ The AS MUST derive a new actor's (`act.iss`, `act.sub`) from the first row that 
 | New actor | `act.iss` | `act.sub` |
 |---|---|---|
 | Client identified by a Client Identifier URL ({{CIMD}}) | That URL | That URL |
-| Other client of the AS, established by JWT client assertion or delegation basis | Client namespace | `client_id` |
+| Other client of the AS, established by JWT client assertion, delegation basis or companion-defined actor source | Client namespace | `client_id` |
 | Subject of a JWT access token or JWT assertion grant | Credential's `iss` or tenant namespace | Credential's `sub` |
-| Actor established by a companion profile | As specified | As specified |
+| Other actor established by a companion-defined actor source | As specified | As specified |
 {: title="Deriving the Actor Pair"}
 
 Client Identifier URL:
@@ -777,7 +777,7 @@ For each new use, the companion profile MUST specify the following where existin
 
 *  Recognition and validation, including issuer trust and how to distinguish credentials that share a type URI.
 *  Permitted operations and credential roles.
-*  Identity, including any new actor source and how to derive the actor pair.
+*  Identity, including any new actor source.  Specify how the source identifies a client of the AS or, for another actor, how to derive the actor pair.
 *  Authority, including any scope ceiling.
 *  Authorized presenters, requester authentication or association, and input proofs.
 *  Permitted transitions, including whether rebind supersedes a binding.
