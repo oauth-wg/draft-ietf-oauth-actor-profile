@@ -208,7 +208,7 @@ Per-actor confirmation members such as `act.cnf` are extension data with no proo
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The pair (`act.iss`, `act.sub`) is the actor's canonical identifier and SHOULD remain stable across presenter key rotation.  If `act.sub` is a key thumbprint, rotating the key changes the actor's identifier.  Reassigning the pair can give another actor authority under delegations keyed to it.
+The pair (`act.iss`, `act.sub`) is the actor's canonical identifier and SHOULD remain stable across changes to the actor's keys, authentication method or attesters.  It does not indicate how the actor authenticated or whether it proved possession of a key.  If `act.sub` is a key thumbprint, rotating the key changes the actor's identifier.  Reassigning the pair can give another actor authority under delegations keyed to it.
 
 Changing an identifier alone does not invalidate issued tokens.  Delegations and policy entries keyed to the old identifier transfer only by explicit association.
 
