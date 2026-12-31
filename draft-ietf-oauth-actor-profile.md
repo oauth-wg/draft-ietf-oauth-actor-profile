@@ -300,30 +300,29 @@ Only the sources below or those defined by a companion profile ({{extension-poin
 
 The AS MUST NOT infer delegation or designate the client as actor solely from differing `sub` and `client_id` or the absence of actor credentials.
 
-The AS MUST derive a new actor's (`act.iss`, `act.sub`) as follows.
+The AS MUST derive a new actor's (`act.iss`, `act.sub`) from the first row that applies.
 
-*  For a client established by JWT client assertion or delegation basis, the pair is the registering AS's issuer identifier and the client's `client_id`, subject to the namespace rules below.
-*  For a JWT access token or JWT assertion grant, the pair is its `iss` and `sub`, subject to tenant scoping.
-*  For a companion-defined source, the companion profile specifies the pair.
+| New actor | `act.iss` | `act.sub` |
+|---|---|---|
+| Client of the AS, established by JWT client assertion or delegation basis | Client namespace | `client_id` |
+| Subject of a JWT access token or JWT assertion grant | Credential's `iss` or tenant namespace | Credential's `sub` |
+| Actor established by a companion profile | As specified | As specified |
+{: title="Deriving the Actor Pair"}
 
-When an actor credential's issuer scopes `sub` by tenant, `act.sub` retains the credential's `sub`.  In that case, the AS uses validated tenant context to select a stable `act.iss` for the issuer's tenant namespace, such as a tenant-specific issuer identifier that the issuer defines.
+Client namespace:
+: The AS's issuer identifier by default.  If client identifiers are unique only within a tenant, it is instead a stable identifier for that tenant's namespace.  If the default pair could equal another entity's (`iss`, `sub`) in a token the AS issues, it is instead a stable identifier for a separate client namespace.  The pair MUST identify one actor across all tenants the AS serves.  It identifies the client under [Identifier Reconciliation](#identifier-reconciliation).
 
-A pair derived from `client_id` MUST identify one actor across all tenants the AS serves.  For a given `client_id`, the AS uses a stable client-namespace identifier as `act.iss` in either case below.
+Tenant namespace:
+: Used when the credential's issuer scopes `sub` by tenant.  It is a stable identifier for that tenant's namespace, such as a tenant-specific issuer identifier that the issuer defines.  The AS determines the tenant from validated context.
 
-*  Client identifiers are unique only within a tenant.  The namespace is then that tenant's.
-*  Using the AS issuer identifier could collide with another entity's (`iss`, `sub`) in a token the AS issues.
+The AS MUST reject the request in any of the following cases.
 
-When the request presents no invalid [actor credential](#actor-tokens), the AS MUST reject the request with `actor_unauthorized` in either of the following cases.
-
-*  The request requires the client as actor, and either the AS lacks a required client-namespace identifier or the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
-*  In Token Exchange, local policy requires the client to become a new actor, and no source of a new actor establishes the client as that actor, even if [continuation](#presenter-transitions) is possible.
-
-A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
-
-The AS MUST reject the request as an input-validation failure if either condition holds.
-
-*  The new actor's pair equals the input subject's (`iss`, `sub`) in a namespace where that pair is unique.
-*  [Reconciliation](#identifier-reconciliation) otherwise identifies the new actor as that subject.
+| Case | Error |
+|---|---|
+| [Reconciliation](#identifier-reconciliation) identifies the new actor as the input subject. | [Input-validation failure](#token-endpoint-errors-by-operation) |
+| The request requires the client as actor, but either the AS lacks a required client namespace for it or its `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}). | `actor_unauthorized` |
+| In Token Exchange, local policy requires the client to become a new actor, but no source establishes it as one, even if [continuation](#presenter-transitions) is possible. | `actor_unauthorized` |
+{: title="Rejecting a New Actor"}
 
 ## Delegation Check {#delegation-check}
 
