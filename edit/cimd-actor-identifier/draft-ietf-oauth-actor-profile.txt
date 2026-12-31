@@ -389,7 +389,7 @@ Table of Contents
 
    The issuer MUST signal any new or known inbound omission under such
    an extension or reject the request as an input-validation failure
-   (Table 5).
+   (Table 6).
 
 4.  Issuing a Delegated Token
 
@@ -454,7 +454,7 @@ Table of Contents
 
    An input carrying act is a carrier token.  For a subject_token or JWT
    assertion grant carrying act, the AS MUST reject the input as an
-   input-validation failure (Table 5) unless it implements this
+   input-validation failure (Table 6) unless it implements this
    document's or a companion profile's validation rules for that type.
 
    The AS MUST validate the carrier under those rules before reading
@@ -517,54 +517,49 @@ Table of Contents
    solely from differing sub and client_id or the absence of actor
    credentials.
 
-   The AS MUST derive a new actor's (act.iss, act.sub) by the first of
-   the following rules that applies.
+   The AS MUST derive a new actor's (act.iss, act.sub) from the first
+   row that applies.
 
-   1.  For a client that the AS identifies through a Client ID Metadata
-       Document ([CIMD]), act.iss and act.sub are both the Client
-       Identifier URL.
+      +==========================+================+================+
+      | New actor                | act.iss        | act.sub        |
+      +==========================+================+================+
+      | Client with a metadata   | Client         | Client         |
+      | document                 | Identifier URL | Identifier URL |
+      +--------------------------+----------------+----------------+
+      | Other client established | Client         | client_id      |
+      | by JWT client assertion  | namespace      |                |
+      | or delegation basis      |                |                |
+      +--------------------------+----------------+----------------+
+      | Subject of a JWT access  | Credential's   | Credential's   |
+      | token or JWT assertion   | iss or tenant  | sub            |
+      | grant                    | namespace      |                |
+      +--------------------------+----------------+----------------+
+      | Actor established by a   | As specified   | As specified   |
+      | companion profile        |                |                |
+      +--------------------------+----------------+----------------+
 
-   2.  For any other client established by JWT client assertion or
-       delegation basis, the pair is the registering AS's issuer
-       identifier and the client's client_id, subject to the namespace
-       rules below.
+                     Table 3: Deriving the Actor Pair
 
-   3.  For a JWT access token or JWT assertion grant, the pair is its
-       iss and sub, subject to tenant scoping.
+   Client with a metadata document:  A client whose client_id the AS
+      associates with a Client ID Metadata Document ([CIMD]).  This
+      includes a pre-registered Client Identifier URL, but not a
+      client_id that merely has the form of a URL (Sections 9.1 and 9.2
+      of [CIMD]).  An actor credential can also identify such a client,
+      by matching (Section 3.3) sub or as its companion profile
+      specifies.  The AS need not fetch a document to determine this.
 
-   4.  For a companion-defined source, the companion profile specifies
-       the pair.
+   Client namespace:  The AS's issuer identifier by default.  If client
+      identifiers are unique only within a tenant, it is instead a
+      stable identifier for that tenant's namespace.  If the default
+      pair could equal another entity's (iss, sub) in a token the AS
+      issues, it is instead a stable identifier for a separate client
+      namespace.  The pair MUST identify one actor across all tenants
+      the AS serves.
 
-   An actor credential falls under the first rule only if it identifies
-   that client as specified in Section 5.3, using Identifier
-   Reconciliation (Section 3.3) for sub.  That client need not be the
-   one authenticated in the request.
-
-   The first rule depends on whether the AS associates a metadata
-   document with the client, not on the form of the client_id
-   (Section 9.1 of [CIMD]).  The AS need not fetch a document only to
-   classify a credential.
-
-   The first rule also applies when the AS pre-registers the Client
-   Identifier URL (Section 9.2 of [CIMD]).  If the AS instead registers
-   the client under a different client_id, the second rule applies.
-
-   Under the second rule, the pair MUST identify one actor across all
-   tenants the AS serves.  For a given client, the AS uses a stable
-   client-namespace identifier as act.iss, instead of its issuer
-   identifier, in either of the following cases.
-
-   *  Client identifiers are unique only within a tenant.  The namespace
-      is then that tenant's.
-
-   *  The AS issuer identifier and client_id could equal another
-      entity's (iss, sub) in a token the AS issues.
-
-   Under the third rule, if the credential's issuer scopes sub by
-   tenant, act.sub is still the credential's sub.  The AS uses validated
-   context to determine the tenant and sets act.iss to a stable
-   identifier for that tenant's namespace, such as a tenant-specific
-   issuer identifier that the issuer defines.
+   Tenant namespace:  Used when the credential's issuer scopes sub by
+      tenant.  It is a stable identifier for that tenant's namespace,
+      such as a tenant-specific issuer identifier that the issuer
+      defines.  The AS determines the tenant from validated context.
 
    When the request presents no invalid actor credential (Section 5.3),
    the AS MUST reject the request with actor_unauthorized in either of
@@ -657,7 +652,7 @@ Table of Contents
    the chain.
 
    If the AS cannot construct the chain for any other reason, it MUST
-   reject the request as an input-validation failure (Table 5).  For
+   reject the request as an input-validation failure (Table 6).  For
    example, after namespace translation the carried outermost actor
    might identify the subject of the issued token.
 
@@ -788,12 +783,12 @@ Table of Contents
      | introspection (Section 8.2) |               |       |        |
      +-----------------------------+---------------+-------+--------+
 
-                      Table 3: Token Exchange Roles
+                      Table 4: Token Exchange Roles
 
    The Output column excludes any refresh token issued alongside the
    requested token.
 
-   For the permitted roles (Table 3), subject_token_type,
+   For the permitted roles (Table 4), subject_token_type,
    actor_token_type and requested_token_type use the prefix
    urn:ietf:params:oauth:token-type: with the following suffixes.
 
@@ -881,7 +876,7 @@ Table of Contents
    |               |              |           | for the target         |
    +---------------+--------------+-----------+------------------------+
 
-                    Table 4: Subject Token Rules by Type
+                    Table 5: Subject Token Rules by Type
 
    A JWT access token's binding constrains presentation to the resource
    server, whereas a JWT assertion grant's binding constrains who can
@@ -1089,7 +1084,7 @@ Table of Contents
    grant profile and client registration can restrict that choice.
 
    The AS can also accept a JWT assertion grant as subject_token or
-   actor_token in Token Exchange (Table 3).  An assertion carrying act
+   actor_token in Token Exchange (Table 4).  An assertion carrying act
    cannot serve as an actor credential (Section 5.3).
 
 6.1.  Validating the Assertion
@@ -1105,7 +1100,7 @@ Table of Contents
 
    For an assertion carrying act, the AS MUST validate the chain
    (Section 4.1).  It MUST reject the assertion as an invalid input
-   (Table 5) if any of the following holds.
+   (Table 6) if any of the following holds.
 
    *  The AS does not trust the issuer, under local policy and its
       agreement with that issuer, to assert delegation from the subject
@@ -1193,7 +1188,7 @@ Table of Contents
    depth limit.  When validating the recorded chain, the AS repeats none
    of the other checks listed in Section 4.1.
 
-   A failed recheck makes the refresh token unusable (Table 5).
+   A failed recheck makes the refresh token unusable (Table 6).
    Temporary inability to recheck is a server error (Section 9).
 
    On the refresh_token grant (Section 6 of [RFC6749]), the AS MUST
@@ -1397,7 +1392,7 @@ Table of Contents
    | issuance       | unmet resource requirement |                    |
    +----------------+----------------------------+--------------------+
 
-               Table 5: Token Endpoint Errors by Operation
+               Table 6: Token Endpoint Errors by Operation
 
    actor_unauthorized is an extension error permitted by Section 2.2.2
    of [RFC8693].
@@ -1822,7 +1817,7 @@ Appendix A.  Cross-Domain Delegation Example
      | service          |                                            |
      +------------------+--------------------------------------------+
 
-                Table 6: Parties in the Cross-Domain Example
+                Table 7: Parties in the Cross-Domain Example
 
    The examples omit unrelated members such as exp and iat.  Request
    parameters appear one per line without URL encoding.  Long lines wrap
@@ -2018,7 +2013,7 @@ Appendix B.  Service-to-Service Delegation Example
    | Reports API           | https://reports.example.com               |
    +-----------------------+-------------------------------------------+
 
-             Table 7: Parties in the Service-to-Service Example
+             Table 8: Parties in the Service-to-Service Example
 
    The billing job gives the report worker a bearer access token for the
    Reports API.  The AS permits the worker to exchange tokens for that
@@ -2116,7 +2111,7 @@ B.1.  Workers That Share a Client Registration
      | API       |                         | actor_unauthorized      |
      +-----------+-------------------------+-------------------------+
 
-               Table 8: Workers Sharing a Client Registration
+               Table 9: Workers Sharing a Client Registration
 
    If the AS issues a refresh token for worker A, refresh (Section 7.2)
    requires proof of WorkerAJKT.  Even with A's refresh token, worker B
